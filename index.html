@@ -1,0 +1,708 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Dashboard Latihan — Project 4</title>
+<style>
+:root{
+  --bg:#f6f7f9;--card:#fff;--ink:#14181f;--mut:#667085;--line:#e4e7ec;
+  --acc:#2563eb;--acc2:#16a34a;--warn:#d97706;--bad:#dc2626;--bar:#93b4f5;--soft:#eef2f7;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0f1218;--card:#181c25;--ink:#eef1f6;--mut:#98a2b3;--line:#2a303c;
+  --acc:#6ea0ff;--acc2:#4ade80;--warn:#fbbf24;--bad:#f87171;--bar:#3b5aa0;--soft:#222836;color-scheme:dark}
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1040px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:22px;margin:0 0 4px}
+.sub{color:var(--mut);font-size:13px;margin-bottom:16px}
+.grid{display:grid;gap:12px}
+.kpis{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-bottom:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.kpi .l{color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+.kpi .v{font-size:26px;font-weight:650;margin-top:2px}
+.kpi .n{color:var(--mut);font-size:12px}
+.two{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+.three{grid-template-columns:repeat(auto-fit,minmax(290px,1fr))}
+h2{font-size:15px;margin:0 0 2px}
+.note{color:var(--mut);font-size:12px;margin:0 0 10px}
+svg{width:100%;height:auto;display:block}
+svg text{fill:var(--mut);font-size:10px;font-family:inherit}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--mut);font-weight:600;font-size:12px}
+td.r,th.r{text-align:right}
+select{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:5px 8px;font:inherit;font-size:13px}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--mut);margin-top:6px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+footer{color:var(--mut);font-size:12px;margin-top:18px}
+section{margin-bottom:12px}
+.big{font-size:32px;font-weight:700;line-height:1.1}
+.msg{font-size:13px;margin:8px 0 0}
+.stat{display:grid;grid-template-columns:repeat(2,1fr);gap:8px 12px;margin-top:12px;font-size:13px}
+.stat b{display:block;font-size:16px}
+.stat span{color:var(--mut);font-size:11px;text-transform:uppercase;letter-spacing:.03em}
+.fac{display:grid;grid-template-columns:1fr 38px;gap:2px 8px;align-items:center;margin-top:9px;font-size:13px}
+.fac .k{color:var(--mut);font-size:12px;grid-column:1/3}
+.track{height:8px;background:var(--soft);border-radius:4px;overflow:hidden}
+.track i{display:block;height:100%;border-radius:4px}
+.fac .s{text-align:right;font-weight:600}
+.row{display:grid;grid-template-columns:110px 1fr 70px;gap:8px;align-items:center;font-size:13px;margin-top:8px}
+.rail{position:relative;height:12px;background:var(--soft);border-radius:6px}
+.rail .tg{position:absolute;top:0;bottom:0;background:color-mix(in srgb,var(--acc2) 22%,transparent);border-radius:6px}
+.rail .fl{position:absolute;top:2px;bottom:2px;left:0;border-radius:6px}
+.tag{font-size:11px;padding:1px 7px;border-radius:9px;background:var(--soft);color:var(--mut);margin-left:6px;vertical-align:2px}
+details{margin-top:14px;font-size:13px;color:var(--mut)}
+details summary{cursor:pointer;color:var(--ink);font-weight:600}
+details p{margin:8px 0 0}
+.chip{display:inline-block;font-size:12px;padding:2px 9px;border-radius:9px;font-weight:600;margin-left:6px;vertical-align:4px}
+.seg{position:relative;margin-top:22px}
+.seg .bars{display:flex;gap:4px}
+.seg .bars i{display:block;height:8px;border-radius:4px}
+.seg .mk{position:absolute;top:-13px;width:0;transform:translateX(-50%)}
+.seg .mk:before{content:"";position:absolute;left:-6px;top:0;border:6px solid transparent;border-top:8px solid var(--ink);border-bottom:0}
+.seg .mk:after{content:"";position:absolute;left:-1.5px;top:8px;width:3px;height:21px;background:var(--ink);border-radius:2px}
+.seg .lb{display:flex;gap:4px;margin-top:8px;font-size:12px;color:var(--mut)}
+.seg .lb span{text-align:center;white-space:nowrap}
+.val{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-top:8px}
+.val .big{font-size:30px}
+.val .st{font-weight:650;font-size:15px}
+.val .rg{color:var(--mut);font-size:12px}
+.sh{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);font-weight:650;margin-top:18px}
+.ghead{font-size:13px;font-weight:650;color:var(--mut);text-transform:uppercase;letter-spacing:.05em}
+.glevel{text-align:center;font-size:22px;font-weight:700;margin-top:2px}
+.gjudul{font-size:16px;font-weight:650;margin-top:12px}
+.frow{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--soft);border-radius:12px;padding:10px 14px;margin-top:8px;font-size:14px}
+.frow .fd{color:var(--mut);font-size:12px;font-weight:400;margin-top:1px}
+.frow .fr{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.frow .fr i{width:14px;height:14px;border-radius:50%;display:inline-block}
+.sgrid{display:grid;grid-template-columns:1.1fr 1fr;gap:14px;margin-top:14px}
+.sico{width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.sico svg{width:24px;height:24px}
+.sname{font-size:24px;font-weight:700;margin-top:12px;line-height:1.1}
+.ssub{font-size:13px;margin-top:4px}
+.sright>div{margin-bottom:12px}
+.sright b{display:block;font-size:18px;font-weight:600;line-height:1.2}
+.sright span{color:var(--mut);font-size:12px}
+.tl{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.tlbar{display:flex;gap:2px;height:14px}
+.tlbar i{display:block;border-radius:3px;min-width:4px}
+.tlbar i:first-child{border-radius:7px 3px 3px 7px}.tlbar i:last-child{border-radius:3px 7px 7px 3px}
+.tlab{display:flex;justify-content:space-between;color:var(--mut);font-size:12px;margin-top:6px}
+
+.topbar{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.topbar .sub{margin-bottom:0}
+.topbar .act{display:flex;align-items:center;gap:10px}
+#stat{font-size:12px;color:var(--mut)}
+button{font:inherit;font-size:14px;font-weight:600;border:0;border-radius:10px;padding:8px 14px;background:var(--acc);color:#fff;cursor:pointer}
+button:disabled{opacity:.55;cursor:default}
+#login{position:fixed;inset:0;background:var(--bg);display:none;align-items:center;justify-content:center;padding:20px;z-index:10}
+#login .box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;width:100%;max-width:340px}
+#login input{width:100%;font:inherit;padding:10px 12px;margin:12px 0 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+#lerr{color:var(--bad);font-size:13px;min-height:18px;margin-bottom:8px}
+</style>
+</head>
+<body>
+<div id="login"><div class="box"><h2 style="font-size:18px">Dashboard Latihan</h2><div class="note" style="margin:4px 0 0">Masukkan password untuk membuka.</div><input id="pw" type="password" placeholder="Password" autocomplete="current-password"><div id="lerr"></div><button id="lgo" style="width:100%">Buka</button></div></div>
+<div class="wrap">
+  <div class="topbar">
+    <div><h1>Dashboard Latihan — Project 4</h1><div class="sub" id="sub">Ahmad Dahlan</div></div>
+    <div class="act"><span id="stat"></span><button id="rf">↻ Perbarui</button></div>
+  </div>
+  <div id="app" style="display:none">
+  <div class="grid three" id="top"></div>
+
+  <div class="grid kpis" id="kpis" style="margin-top:12px"></div>
+
+  <section class="card">
+    <h2>Fitness vs kelelahan — 60 hari terakhir</h2>
+    <p class="note">Dihitung dari beban (TRIMP) tiap aktivitas. Fitness = rata-rata eksponensial 42 hari, kelelahan = 7 hari.</p>
+    <div id="fit"></div>
+    <div class="legend"><span><i style="background:var(--acc)"></i>Fitness</span><span><i style="background:var(--warn)"></i>Kelelahan</span></div>
+  </section>
+
+  <div class="grid two">
+    <section class="card">
+      <h2>Beban 7 hari vs rentang optimal</h2>
+      <p class="note">Area biru muda = rentang optimal (0,8–1,3 × fitness × 7).</p>
+      <div id="l7"></div>
+    </section>
+    <section class="card">
+      <h2>Beban per minggu</h2>
+      <p class="note">Senin–Minggu, 10 minggu terakhir. Pekan terakhir belum penuh.</p>
+      <div id="wload"></div>
+      <div class="legend"><span><i style="background:var(--acc)"></i>Lari</span><span><i style="background:#a855f7"></i>Badminton</span><span><i style="background:#94a3b8"></i>Lainnya</span></div>
+    </section>
+  </div>
+
+  <div class="grid two" style="margin-top:12px">
+    <section class="card">
+      <h2>Load Focus — 28 hari</h2>
+      <p class="note">Porsi beban per kategori intensitas. Area hijau = target ideal.</p>
+      <div id="focus"></div>
+      <div id="focusTips" class="msg"></div>
+    </section>
+    <section class="card">
+      <h2>Waktu per zona HR — 28 hari</h2>
+      <p class="note">Menit di tiap zona Garmin. Waktu di bawah batas Z1 tidak dihitung.</p>
+      <div id="zones"></div>
+      <div class="legend"><span><i style="background:var(--acc)"></i>Lari</span><span><i style="background:#94a3b8"></i>Semua aktivitas</span></div>
+    </section>
+  </div>
+
+  <section class="card" style="margin-top:12px">
+    <h2>Jarak lari per pekan (km)</h2>
+    <p class="note">Lari + trail run, pekan dimulai Senin. Pekan terakhir belum penuh.</p>
+    <div id="weekly"></div>
+  </section>
+
+  <div class="grid two" style="margin-top:12px">
+    <section class="card">
+      <h2>VO₂max lari</h2>
+      <p class="note" id="vo2note">Estimasi Garmin.</p>
+      <div id="vo2"></div>
+    </section>
+    <section class="card">
+      <h2>HRV semalam (ms)</h2>
+      <p class="note">Batang = HRV semalam, garis = rata-rata 7 hari. 30 hari terakhir.</p>
+      <div id="hrv"></div>
+    </section>
+  </div>
+
+  <div class="grid two" style="margin-top:12px">
+    <section class="card">
+      <h2>Tidur (jam)</h2>
+      <p class="note">Warna menurut skor tidur. Malam tanpa data tidak ditampilkan.</p>
+      <div id="sleep"></div>
+      <div class="legend">
+        <span><i style="background:var(--acc2)"></i>skor ≥ 70</span>
+        <span><i style="background:var(--warn)"></i>55–69</span>
+        <span><i style="background:var(--bad)"></i>&lt; 55</span>
+      </div>
+    </section>
+    <section class="card">
+      <h2>Beban tiap aktivitas — 30 terakhir</h2>
+      <p class="note">Ringan &lt; 60, Sedang 60–99, Berat ≥ 100 (TRIMP).</p>
+      <div id="aload"></div>
+      <div class="legend"><span><i style="background:var(--acc2)"></i>Ringan</span><span><i style="background:var(--warn)"></i>Sedang</span><span><i style="background:var(--bad)"></i>Berat</span></div>
+    </section>
+  </div>
+
+  <section class="card" style="margin-top:12px">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+      <div><h2>Aktivitas</h2><p class="note" style="margin:0" id="actnote">Kolom Beban = TRIMP</p></div>
+      <select id="flt"></select>
+    </div>
+    <div class="scroll"><table id="tbl"></table></div>
+  </section>
+
+  <details class="card" style="margin-top:12px">
+    <summary>Cara menghitung</summary>
+    <p><b>Sumber data:</b> Intervals.icu (tersinkron dari Garmin Connect). Jam Forerunner 165 tidak menghitung Training Status/Readiness sendiri, jadi semuanya dihitung di sini.</p>
+    <p><b>Beban (TRIMP)</b> tiap aktivitas diambil dari Intervals.icu. Jika tidak tersedia, dihitung dari HR rata-rata dan HR istirahat.</p>
+    <p><b>Training Status</b> memakai tren VO₂max 28 hari, status HRV, dan kategori beban 7 hari. Fitness dan ACWR membedakan Overreaching dari Detraining. Status HRV dihitung dari rata-rata 7 hari dibanding kisaran normalmu 6 minggu terakhir. Bar riwayat dihitung ulang tiap hari dengan aturan yang sama, memakai status HRV terbaru untuk semua hari.</p>
+    <p><b>Training Readiness</b> = rata-rata skor 0–100: tidur semalam, tidur 3 malam, HRV vs rata-rata 7 hari, beban akut (ACWR), dan pemulihan sejak sesi berat terakhir (penuh setelah 36 jam). Data stres tidak tersedia dari Intervals.icu, jadi faktor stres tidak ikut dihitung.</p>
+    <p>Angka ini estimasi, bukan angka resmi Garmin, jadi tidak bisa dibandingkan langsung dengan jam Garmin lain.</p>
+  </details>
+  <footer>Data dari Intervals.icu (sinkron dari Garmin). Tekan Perbarui untuk mengambil yang terbaru.</footer>
+  </div>
+</div>
+<script>
+// ===== HELPERS =====
+const $=id=>document.getElementById(id);
+const MON=["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"];
+const d0=s=>{const [y,m,d]=s.split("-").map(Number);return new Date(Date.UTC(y,m-1,d))};
+const iso=d=>d.toISOString().slice(0,10);
+const addDays=(s,n)=>{const d=d0(s);d.setUTCDate(d.getUTCDate()+n);return iso(d)};
+const lab=s=>{const d=d0(s);return d.getUTCDate()+" "+MON[d.getUTCMonth()]};
+const mondayOf=s=>{const d=d0(s);const w=(d.getUTCDay()+6)%7;d.setUTCDate(d.getUTCDate()-w);return iso(d)};
+const fmtDur=m=>{const h=Math.floor(m/60),mm=Math.round(m%60);return h?`${h}j ${String(mm).padStart(2,"0")}m`:`${mm}m`};
+const f1=n=>n.toFixed(1);
+const kom=v=>String(v).replace(".",",");
+const clamp=v=>Math.max(0,Math.min(100,Math.round(v)));
+const NAMES={run:"Lari",trail:"Trail run",walk:"Jalan",cycling:"Sepeda",strength:"Kekuatan",cardio:"Kardio",badminton:"Badminton",swim:"Renang",hiking:"Hiking",other:"Lainnya"};
+const kategoriOf=t=>t==="badminton"?"Badminton":(t==="run"||t==="trail"?"Lari":"Lainnya");
+
+
+// ===== ADAPTER: data Intervals.icu -> struktur dashboard =====
+const MONTHS=["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
+const TYPE_MAP={Run:"run",TrailRun:"trail",Walk:"walk",Hike:"hiking",Ride:"cycling",VirtualRide:"cycling",Swim:"swim",WeightTraining:"strength",Workout:"cardio",Badminton:"badminton"};
+const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+function adapt(p){
+  const TODAY=p.today,NOW=p.nowMs;
+  const acts=(p.activities||[]).filter(a=>a.start_date_local&&(a.moving_time>0)).sort((x,y)=>x.start_date_local<y.start_date_local?1:-1);
+  const runsA=acts.filter(a=>a.type==="Run"||a.type==="TrailRun");
+  const ref=runsA.find(a=>a.athlete_max_hr&&a.lthr)||runsA[0]||{};
+  const HR_MAKS=ref.athlete_max_hr||191,LTHR=ref.lthr||178;
+  const ACT=[],ZONA={},START_TIME={};
+  acts.forEach(a=>{
+    const date=a.start_date_local.slice(0,10);
+    const nm=a.name||a.type;
+    const tipe=TYPE_MAP[a.type]||(/badminton/i.test(nm)?"badminton":"other");
+    ACT.push([a.id,date,tipe,nm,Math.round((a.distance||0)/10)/100,Math.round(a.moving_time/6)/10,Math.round(a.average_heartrate||0),Math.round(a.max_heartrate||0),a.trimp!=null?Math.round(a.trimp):null]);
+    START_TIME[a.id]=a.start_date_local;
+    const zt=a.icu_hr_zone_times,zb=a.icu_hr_zones;
+    if(Array.isArray(zt)&&Array.isArray(zb)&&zt.length===zb.length&&zt.length>0){
+      ZONA[a.id]=zt.map((s,i)=>[i===0?Math.max(60,zb[0]-25):zb[i-1]+1,s||0]);
+    }
+  });
+  const W={};(p.wellness||[]).forEach(w=>{W[w.id]=w});
+  // tidur 14 malam
+  const SLEEP=[];
+  for(let i=13;i>=0;i--){
+    const d=addDays(TODAY,-i),w=W[d];
+    if(w&&w.sleepSecs>0){const h=Math.round(w.sleepSecs/36)/100;SLEEP.push([d,h,Math.round(w.sleepScore!=null?w.sleepScore:Math.min(100,h/8*100)),Math.round(w.restingHR||0)])}
+  }
+  // HRV 30 hari + rata-rata 7 hari
+  const HRV_START=addDays(TODAY,-29),HRV=[],HRV7=[];
+  for(let i=0;i<30;i++){
+    const d=addDays(HRV_START,i),w=W[d];
+    HRV.push(w&&w.hrv>0?Math.round(w.hrv):null);
+    const win=[];for(let k=0;k<7;k++){const x=W[addDays(d,-k)];if(x&&x.hrv>0)win.push(x.hrv)}
+    HRV7.push(win.length?Math.round(avg(win)):(HRV7.length?HRV7[HRV7.length-1]:null));
+  }
+  const base=[];for(let k=0;k<42;k++){const x=W[addDays(TODAY,-k)];if(x&&x.hrv>0)base.push(x.hrv)}
+  let HRV_STATUS="BALANCED";
+  if(base.length>=10){
+    const m=avg(base),sd=Math.sqrt(avg(base.map(v=>(v-m)*(v-m))));
+    const wk=HRV7[HRV7.length-1];
+    HRV_STATUS=wk<m-1.5*sd?"LOW":(wk<m-0.75*sd?"UNBALANCED":"BALANCED");
+  }
+  // VO2max 72 hari (isi hari kosong dengan nilai terakhir)
+  const VO2_START=addDays(TODAY,-71),VO2=[];
+  let last=null;for(let k=0;k<400;k++){const x=W[addDays(VO2_START,-k)];if(x&&x.vo2max>0){last=x.vo2max;break}}
+  for(let i=0;i<72;i++){const x=W[addDays(VO2_START,i)];if(x&&x.vo2max>0)last=x.vo2max;VO2.push(last)}
+  const first=VO2.find(v=>v!=null);
+  for(let i=0;i<VO2.length;i++)if(VO2[i]==null)VO2[i]=first!=null?first:0;
+  return {TODAY,NOW,HR_MAKS,LTHR,ACT,ZONA,START_TIME,VO2_START,VO2,HRV_START,HRV,HRV7,HRV_STATUS,SLEEP,STRES:[]};
+}
+
+function render(D){
+const {TODAY,NOW,HR_MAKS,LTHR,ACT,ZONA,START_TIME,VO2_START,VO2,HRV_START,HRV,HRV7,HRV_STATUS,SLEEP,STRES}=D;
+// ===== PERHITUNGAN BEBAN (TRIMP) — rumus sama dengan dashboard artifact =====
+const sleep14=SLEEP.filter(s=>s[0]>=addDays(TODAY,-13)&&s[3]>0);
+const RHR=sleep14.length?sleep14.reduce((a,s)=>a+s[3],0)/sleep14.length:43;
+const trimp=(menit,hr)=>{const x=Math.max(0,Math.min(1,(hr-RHR)/(HR_MAKS-RHR)));return menit*x*0.64*Math.exp(1.92*x)};
+const zonaRows=id=>{const z=ZONA[id];if(!z)return null;return z.map((r,i)=>({zona:i+1,bawah:r[0],atas:i<z.length-1?z[i+1][0]:null,detik:r[1]}))};
+const BEBAN=ACT.filter(a=>a[6]>0&&a[5]>0).map(a=>{
+  const [id,tgl,tipe,nama,km,menit,hr,hrm]=a;
+  let b=(a[8]>0)?a[8]:trimp(menit,hr);
+  return {id,tanggal:tgl,mulai:START_TIME[id]||(tgl+"T06:00:00"),nama,tipe,kategori:kategoriOf(tipe),menit,hr,beban:Math.round(b),
+    kat:b>=100?"Berat":(b>=60?"Sedang":"Ringan")};
+});
+const bebanById={};BEBAN.forEach(b=>{if(b.id)bebanById[b.id]=b.beban});
+
+// fitness / kelelahan / ACWR harian
+const perHari={};BEBAN.forEach(b=>{perHari[b.tanggal]=(perHari[b.tanggal]||0)+b.beban});
+const HARIAN=(()=>{
+  const tg=Object.keys(perHari).sort();
+  const kF=1-Math.exp(-1/42),kL=1-Math.exp(-1/7);
+  let fit=0,lel=0;const out=[];
+  for(let d=tg[0];d<=TODAY;d=addDays(d,1)){
+    const v=perHari[d]||0;
+    fit+=(v-fit)*kF;lel+=(v-lel)*kL;
+    out.push({tanggal:d,beban:Math.round(v),fitness:Math.round(fit*10)/10,kelelahan:Math.round(lel*10)/10,acwr:fit?Math.round(lel/fit*100)/100:null});
+  }
+  return out;
+})();
+const n=HARIAN.length,AKH=HARIAN[n-1];
+const sum=rows=>rows.reduce((s,r)=>s+r.beban,0);
+const RING=(()=>{
+  const b7=sum(HARIAN.slice(n-7)),b7l=sum(HARIAN.slice(n-14,n-7));
+  const lo=Math.round(AKH.fitness*7*0.8),hi=Math.round(AKH.fitness*7*1.3);
+  return {beban7:b7,beban7_lalu:b7l,optimal_bawah:lo,optimal_atas:hi,kategori:b7>hi?"Tinggi":(b7<lo?"Rendah":"Optimal"),fitness:AKH.fitness,kelelahan:AKH.kelelahan,acwr:AKH.acwr};
+})();
+
+// ===== TRAINING STATUS =====
+const STATUS=(()=>{
+  const kini=VO2[VO2.length-1];
+  const batas=addDays(TODAY,-28);
+  const idx=Math.max(0,Math.min(VO2.length-1,Math.round((d0(batas)-d0(VO2_START))/864e5)));
+  const lalu=VO2[idx];
+  const dv=Math.round((kini-lalu)*10)/10;
+  const h14=HARIAN[n-15];
+  const dc=Math.round((AKH.fitness-h14.fitness)*10)/10;
+  const hs=HRV_STATUS;
+  const buruk=hs==="LOW"||hs==="POOR", tdkSeimbang=buruk||hs==="UNBALANCED", seimbang=hs==="BALANCED";
+  const kat=RING.kategori;
+  const turun=RING.beban7_lalu>0?(RING.beban7-RING.beban7_lalu)/RING.beban7_lalu:0;
+  let status="Maintaining";
+  if(kat==="Tinggi"&&RING.acwr>1.5&&(dv<=0||buruk))status="Overreaching";
+  else if(kat==="Tinggi"&&tdkSeimbang)status="Strained";
+  else if(kat==="Rendah"&&dv<=-0.3&&dc<-3)status="Detraining";
+  else if(kat==="Rendah")status="Recovery";
+  else if(turun<=-0.25&&seimbang&&dv>=0.2&&RING.acwr>=0.8&&RING.acwr<=1.1)status="Peaking";
+  else if(dv<=-0.3)status="Unproductive";
+  else if(dv>=0.3&&!buruk)status="Productive";
+  return {status,vo2:kini,vo2_lalu:lalu,dv,dc,hs};
+})();
+const WARNA={Productive:"#30a46c",Maintaining:"#e5b93b",Recovery:"#3b82f6",Unproductive:"#f97316",Overreaching:"#e5484d",Detraining:"#8b8d98",Peaking:"#8b5cf6",Strained:"#d946ef"};
+const PESAN={
+  Productive:"VO2max naik dan HRV tidak menurun. Beban latihanmu sedang menaikkan kebugaran, pertahankan dan jaga pemulihan.",
+  Maintaining:"Beban latihanmu cukup untuk mempertahankan kebugaran. Untuk naik, beban perlu ditambah bertahap.",
+  Recovery:"Beban 7 harimu di bawah rentang optimal, badan sedang memulihkan diri. Bagus sebelum blok latihan berat.",
+  Unproductive:"Beban latihan cukup, tapi VO2max turun. Cek tidur, stres, panas, dan easy run yang terlalu keras.",
+  Strained:"Beban 7 hari tinggi dan HRV tidak seimbang. Badan belum mengimbangi beban, kurangi intensitas beberapa hari dan utamakan tidur.",
+  Overreaching:"Beban terlalu tinggi (ACWR di atas 1,5) dan kebugaran tidak naik. Turunkan beban beberapa hari.",
+  Peaking:"Beban turun, HRV seimbang, dan VO2max naik. Kondisi puncak, cocok menjelang lomba.",
+  Detraining:"Beban latihan rendah cukup lama dan kebugaran mulai menurun."};
+const HRVID={BALANCED:"Seimbang",UNBALANCED:"Tidak seimbang",LOW:"Rendah",POOR:"Buruk"};
+
+// ===== TRAINING READINESS =====
+const FAKTOR=(()=>{
+  const out=[];
+  const t=SLEEP;
+  const s=t[t.length-1];
+  out.push({k:"Tidur semalam",c:kom(Math.round(s[1]*10)/10)+" jam, skor tidur "+s[2],v:clamp(s[2])});
+  const t3=t.slice(-3);
+  out.push({k:"Riwayat tidur 3 malam",c:t3.map(r=>kom(Math.round(r[1]*10)/10)+" jam").join(", "),v:clamp(t3.reduce((a,r)=>a+r[2],0)/t3.length)});
+  const hv=HRV[HRV.length-1],hw=HRV7[HRV7.length-1];
+  out.push({k:"HRV",c:hv+" ms vs rata-rata 7 hari "+hw+" ms",v:clamp(100*hv/hw-20)});
+  const a=AKH.acwr;
+  out.push({k:"Beban akut (ACWR)",c:"ACWR "+kom(a),v:clamp(a<=1?100:(a<=1.5?100-(a-1)*100:50-(a-1.5)*100))});
+  const berat=BEBAN.filter(b=>b.beban>=90).sort((x,y)=>x.mulai<y.mulai?-1:1);
+  if(berat.length){
+    const b=berat[berat.length-1];
+    const selesai=new Date(b.mulai+"+08:00").getTime()+b.menit*60000;
+    const jam=Math.max(0,(NOW-selesai)/3600000);
+    out.push({k:"Pemulihan",c:"±"+Math.round(jam)+" jam sejak "+b.nama,v:clamp(jam/36*100)});
+  }
+  if(STRES.length){
+    const rata=STRES.reduce((x,y)=>x+y,0)/STRES.length;
+    out.push({k:"Stres 3 hari",c:"Rata-rata stres "+Math.round(rata)+" (0–25 istirahat, 26–50 rendah, 51+ sedang–tinggi)",v:clamp(100-Math.max(0,rata-20)*2.5)});
+  }
+  return out;
+})();
+const KESIAPAN=Math.round(FAKTOR.reduce((s,r)=>s+r.v,0)/FAKTOR.length);
+const kesLabel=v=>v>=96?"Prima":v>=76?"Tinggi":v>=51?"Sedang":v>=26?"Rendah":"Buruk";
+const kesWarna=v=>v>=96?"#7c4dff":v>=76?"#1c7ed6":v>=51?"#34c759":v>=26?"#ff9f2e":"#e5393b";
+const KES_JUDUL={Prima:"Siap tampil penuh",Tinggi:"Siap latihan berkualitas",Sedang:"Latihan wajar, dengarkan badan",Rendah:"Saatnya melambat",Buruk:"Istirahat dulu"};
+const KES_FAKTOR={
+ "Tidur semalam":"Tidur semalam kurang optimal.",
+ "Riwayat tidur 3 malam":"Tidur 3 malam terakhir kurang.",
+ "HRV":"HRV di bawah rata-rata 7 harimu, tanda tubuh masih lelah.",
+ "Beban akut (ACWR)":"Beban 7 harimu tinggi dibanding kebugaranmu.",
+ "Pemulihan":"Sesi berat terakhir masih baru, tubuh masih memulihkan diri.",
+ "Stres 3 hari":"Stres 3 hari terakhir cukup tinggi."};
+const faktorLevel=v=>v>=75?["Baik","#34c759"]:(v>=50?["Cukup","#ff9f2e"]:["Kurang","#e5393b"]);
+
+// ===== CHART HELPERS =====
+function barChart(vals,labels,o={}){
+  const W=520,H=o.h||200,pl=30,pr=8,pt=12,pb=26;
+  const max=o.max||Math.max(...vals.filter(v=>v!=null))*1.1;
+  const min=o.min||0;
+  const bw=(W-pl-pr)/vals.length;
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${o.aria||""}">`;
+  for(let i=0;i<=4;i++){
+    const v=min+(max-min)*i/4,y=H-pb-(H-pb-pt)*i/4;
+    s+=`<line x1="${pl}" x2="${W-pr}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="${pl-4}" y="${y+3}" text-anchor="end">${Math.round(v)}</text>`;
+  }
+  vals.forEach((v,i)=>{
+    const x=pl+i*bw+bw*0.15,w=bw*0.7;
+    if(v!=null){
+      const h=(v-min)/(max-min)*(H-pb-pt),y=H-pb-h;
+      const c=o.colors?o.colors[i]:"var(--bar)";
+      s+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2" fill="${c}"><title>${labels[i]}: ${o.fmt?o.fmt(v):v}</title></rect>`;
+      if(o.vals)s+=`<text x="${x+w/2}" y="${y-3}" text-anchor="middle">${o.fmt?o.fmt(v):v}</text>`;
+    }
+    const step=o.every||1;
+    if(i%step===0)s+=`<text x="${x+w/2}" y="${H-8}" text-anchor="middle">${labels[i]}</text>`;
+  });
+  if(o.line){
+    const pts=o.line.map((v,i)=>v==null?null:[pl+i*bw+bw/2,H-pb-(v-min)/(max-min)*(H-pb-pt)]).filter(Boolean);
+    s+=`<polyline fill="none" stroke="var(--acc)" stroke-width="2" points="${pts.map(p=>p.join(",")).join(" ")}"/>`;
+  }
+  return s+"</svg>";
+}
+function stackChart(rows,labels,keys,cols){
+  const W=520,H=200,pl=34,pr=8,pt=12,pb=26;
+  const tot=rows.map(r=>keys.reduce((s,k)=>s+r[k],0));
+  const max=Math.max(...tot)*1.1;
+  const bw=(W-pl-pr)/rows.length;
+  let s=`<svg viewBox="0 0 ${W} ${H}">`;
+  for(let i=0;i<=4;i++){const v=max*i/4,y=H-pb-(H-pb-pt)*i/4;s+=`<line x1="${pl}" x2="${W-pr}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="${pl-4}" y="${y+3}" text-anchor="end">${Math.round(v)}</text>`}
+  rows.forEach((r,i)=>{
+    let acc=0;const x=pl+i*bw+bw*0.15,w=bw*0.7;
+    keys.forEach((k,j)=>{const h=r[k]/max*(H-pb-pt);const y=H-pb-acc-h;acc+=h;if(h>0)s+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${cols[j]}"><title>${labels[i]} · ${k}: ${r[k]}</title></rect>`});
+    s+=`<text x="${x+w/2}" y="${H-pb-acc-3}" text-anchor="middle">${tot[i]}</text><text x="${x+w/2}" y="${H-8}" text-anchor="middle">${labels[i]}</text>`;
+  });
+  return s+"</svg>";
+}
+function multiLine(series,labels,o={}){
+  const W=520,H=210,pl=34,pr=10,pt=12,pb=26;
+  const all=series.flatMap(s=>s.vals).concat(o.band?o.band.hi.concat(o.band.lo):[]).filter(v=>v!=null);
+  const min=o.min!=null?o.min:0,max=o.max||Math.max(...all)*1.1;
+  const N=series[0].vals.length;
+  const x=i=>pl+i*(W-pl-pr)/(N-1);
+  const y=v=>H-pb-(v-min)/(max-min)*(H-pb-pt);
+  let s=`<svg viewBox="0 0 ${W} ${H}">`;
+  for(let i=0;i<=4;i++){const v=min+(max-min)*i/4;s+=`<line x1="${pl}" x2="${W-pr}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${pl-4}" y="${y(v)+3}" text-anchor="end">${Math.round(v)}</text>`}
+  if(o.band){
+    const up=o.band.hi.map((v,i)=>x(i)+","+y(v)).join(" "),dn=o.band.lo.map((v,i)=>[x(i),y(v)]).reverse().map(p=>p.join(",")).join(" ");
+    s+=`<polygon points="${up} ${dn}" fill="var(--acc)" opacity=".16"/>`;
+  }
+  series.forEach(se=>{
+    s+=`<polyline fill="none" stroke="${se.color}" stroke-width="2.2" points="${se.vals.map((v,i)=>x(i)+","+y(v)).join(" ")}"/>`;
+    const li=N-1;s+=`<circle cx="${x(li)}" cy="${y(se.vals[li])}" r="3.2" fill="${se.color}"/>`;
+  });
+  [0,Math.round((N-1)/3),Math.round(2*(N-1)/3),N-1].forEach(i=>{s+=`<text x="${x(i)}" y="${H-8}" text-anchor="${i===N-1?"end":(i===0?"start":"middle")}">${labels[i]}</text>`});
+  return s+"</svg>";
+}
+function lineChart(vals,labels,o={}){
+  return multiLine([{vals,color:"var(--acc)"}],labels,{min:o.min,max:o.max});
+}
+function arcPath(cx,cy,r,a0,a1){
+  const p=a=>[cx+r*Math.sin(a*Math.PI/180),cy-r*Math.cos(a*Math.PI/180)];
+  const [x0,y0]=p(a0),[x1,y1]=p(a1);
+  return `M${x0.toFixed(2)} ${y0.toFixed(2)} A${r} ${r} 0 ${a1-a0>180?1:0} 1 ${x1.toFixed(2)} ${y1.toFixed(2)}`;
+}
+function gauge(v){
+  const cx=110,cy=106,R=84,A0=-135,SPAN=270,GAP=3.2;
+  const segs=[[0,25,"#e5393b"],[25,50,"#ff9f2e"],[50,75,"#34c759"],[75,95,"#1c7ed6"],[95,100,"#7c4dff"]];
+  let s=`<svg viewBox="0 0 220 200" style="max-width:250px;margin:0 auto" role="img" aria-label="Skor kesiapan ${v} dari 100">`;
+  segs.forEach(g=>{
+    const a0=A0+SPAN*g[0]/100+(g[0]>0?GAP/2:0),a1=A0+SPAN*g[1]/100-(g[1]<100?GAP/2:0);
+    s+=`<path d="${arcPath(cx,cy,R,a0,a1)}" fill="none" stroke="${g[2]}" stroke-width="11" stroke-linecap="round"/>`;
+  });
+  const am=A0+SPAN*Math.max(1,Math.min(99,v))/100;
+  const mx=cx+R*Math.sin(am*Math.PI/180),my=cy-R*Math.cos(am*Math.PI/180);
+  s+=`<circle cx="${mx.toFixed(2)}" cy="${my.toFixed(2)}" r="9.5" fill="${kesWarna(v)}" stroke="var(--card)" stroke-width="3.5"/>`;
+  s+=`<text x="${cx}" y="${cy-4}" text-anchor="middle" style="font-size:46px;font-weight:600;fill:var(--ink)">${v}</text>`;
+  s+=`<text x="${cx}" y="${cy+22}" text-anchor="middle" style="font-size:15px">100</text>`;
+  return s+"</svg>";
+}
+
+const LOADCOL={Rendah:"#3b82f6",Optimal:"#30a46c",Tinggi:"#f59e0b"};
+const ACWRCOL={"Rendah":"#3b82f6","Optimal":"#30a46c","Tinggi":"#f59e0b","Sangat tinggi":"#e5484d"};
+const acwrKat=RING.acwr<0.8?"Rendah":(RING.acwr<=1.3?"Optimal":(RING.acwr<=1.5?"Tinggi":"Sangat tinggi"));
+function segBar(segs,val){
+  const tot=segs.reduce((s,x)=>s+x[0],0);
+  const pos=Math.max(1.5,Math.min(98.5,val/tot*100));
+  return `<div class="seg"><div class="mk" style="left:${pos}%"></div><div class="bars">${segs.map(s=>`<i style="width:${s[0]/tot*100}%;background:${s[1]}"></i>`).join("")}</div><div class="lb">${segs.map(s=>`<span style="width:${s[0]/tot*100}%">${s[2]}</span>`).join("")}</div></div>`;
+}
+// ===== RENDER: KARTU ATAS =====
+const vo2at=d=>{const i=Math.round((d0(d)-d0(VO2_START))/864e5);return VO2[Math.max(0,Math.min(VO2.length-1,i))]};
+function statusAt(i){
+  const r=HARIAN[i];
+  const b7=sum(HARIAN.slice(i-6,i+1)),b7l=sum(HARIAN.slice(i-13,i-6));
+  const lo=Math.round(r.fitness*7*0.8),hi=Math.round(r.fitness*7*1.3);
+  const kat=b7>hi?"Tinggi":(b7<lo?"Rendah":"Optimal");
+  const dv=Math.round((vo2at(r.tanggal)-vo2at(addDays(r.tanggal,-28)))*10)/10;
+  const dc=Math.round((r.fitness-HARIAN[i-14].fitness)*10)/10;
+  const hs=STATUS.hs,buruk=hs==="LOW"||hs==="POOR",tdk=buruk||hs==="UNBALANCED",sei=hs==="BALANCED";
+  const turun=b7l>0?(b7-b7l)/b7l:0;
+  if(kat==="Tinggi"&&r.acwr>1.5&&(dv<=0||buruk))return "Overreaching";
+  if(kat==="Tinggi"&&tdk)return "Strained";
+  if(kat==="Rendah"&&dv<=-0.3&&dc<-3)return "Detraining";
+  if(kat==="Rendah")return "Recovery";
+  if(turun<=-0.25&&sei&&dv>=0.2&&r.acwr>=0.8&&r.acwr<=1.1)return "Peaking";
+  if(dv<=-0.3)return "Unproductive";
+  if(dv>=0.3&&!buruk)return "Productive";
+  return "Maintaining";
+}
+const acwrTxt=kom(RING.acwr);
+function renderTop(){
+  const warnaStatus=WARNA[STATUS.status];
+  // riwayat status 4 minggu
+  const hist=[];
+  for(let i=n-28;i<n;i++){const st=statusAt(i),d=HARIAN[i].tanggal;const l=hist[hist.length-1];if(l&&l.st===st){l.n++;l.akhir=d}else hist.push({st,n:1,mulai:d,akhir:d})}
+  const seg=hist.map(h=>`<i title="${lab(h.mulai)}–${lab(h.akhir)}: ${h.st}" style="flex:${h.n};background:${WARNA[h.st]}"></i>`).join("");
+  const dipakai=[...new Set(hist.map(h=>h.st))];
+  const fokLabel=FOK.every(f=>f.st==="Pas")?"Seimbang":(()=>{const f=FOK.find(x=>x.st!=="Pas");return f.k+" "+f.st.toLowerCase()})();
+  const sangat=RING.acwr>1.5||RING.beban7>RING.optimal_atas*1.25;
+  const loadTxt=RING.kategori==="Tinggi"&&sangat?"Sangat tinggi":RING.kategori;
+  const vo2Txt=STATUS.dv>=0.3?"Naik":(STATUS.dv<=-0.3?"Turun":"Stabil");
+  const lv=kesLabel(KESIAPAN);
+  const lemah=FAKTOR.slice().sort((a,b)=>a.v-b.v)[0];
+  const desk=lemah.v<75?KES_FAKTOR[lemah.k]:"Semua faktor mendukung latihanmu hari ini.";
+  $("top").innerHTML=`
+<div class="card">
+  <div class="ghead">Training Readiness</div>
+  <div style="margin-top:6px">${gauge(KESIAPAN)}</div>
+  <div class="glevel">${lv}</div>
+  <div class="gjudul">${KES_JUDUL[lv]}</div>
+  <p class="msg" style="margin-top:2px">${desk}</p>
+  <div class="sh" style="margin-top:16px">Faktor</div>
+  ${FAKTOR.map(f=>{const [tx,cl]=faktorLevel(f.v);return `<div class="frow"><div><b>${f.k}</b><div class="fd">${f.c}</div></div><div class="fr">${tx}<i style="background:${cl}"></i></div></div>`}).join("")}
+</div>
+<div class="card">
+  <div class="ghead" style="display:flex;align-items:center;gap:8px"><svg viewBox="0 0 20 20" style="width:18px;height:18px"><rect x="3" y="11" width="3" height="6" rx="1" fill="#8b5cf6"/><rect x="8.5" y="7" width="3" height="10" rx="1" fill="#8b5cf6"/><rect x="14" y="3" width="3" height="14" rx="1" fill="#8b5cf6"/></svg>Training Status</div>
+  <div class="sgrid">
+    <div>
+      <div class="sico" style="background:${warnaStatus}"><svg viewBox="0 0 20 20"><rect x="3" y="11" width="3" height="6" rx="1" fill="#fff"/><rect x="8.5" y="7" width="3" height="10" rx="1" fill="#fff"/><rect x="14" y="3" width="3" height="14" rx="1" fill="#fff"/></svg></div>
+      <div class="sname">${STATUS.status}</div>
+      <div class="ssub">Load Focus - ${fokLabel}</div>
+    </div>
+    <div class="sright">
+      <div><b>${vo2Txt}</b><span>VO₂ Max ${f1(STATUS.vo2)} (${STATUS.dv>=0?"+":""}${kom(STATUS.dv)})</span></div>
+      <div><b>${loadTxt}</b><span>Load</span></div>
+      <div><b>${HRVID[STATUS.hs]||STATUS.hs}</b><span>Status HRV</span></div>
+    </div>
+  </div>
+  <p class="msg">${PESAN[STATUS.status]}</p>
+  <div class="tl"><div class="tlbar">${seg}</div>
+    <div class="tlab"><span>4 minggu terakhir</span><span>Sejak ${lab(hist[hist.length-1].mulai)}</span></div>
+    <div class="legend">${dipakai.map(s=>`<span><i style="background:${WARNA[s]}"></i>${s}</span>`).join("")}</div>
+  </div>
+</div>
+<div class="card">
+  <div class="ghead">Acute Load · 7 hari</div>
+  <div class="val"><span class="big">${RING.beban7}</span><span class="st" style="color:${LOADCOL[RING.kategori]}">${RING.kategori}</span><span class="rg">optimal ${RING.optimal_bawah}–${RING.optimal_atas}</span></div>
+  ${segBar([[RING.optimal_bawah,"#3b82f6","Rendah"],[RING.optimal_atas-RING.optimal_bawah,"#30a46c","Optimal"],[RING.optimal_atas*0.4,"#f59e0b","Tinggi"]],RING.beban7)}
+  <div class="ghead" style="margin-top:20px">Load Ratio (ACWR)</div>
+  <div class="val"><span class="big">${acwrTxt}</span><span class="st" style="color:${ACWRCOL[acwrKat]}">${acwrKat}</span><span class="rg">optimal 0,8–1,3</span></div>
+  ${segBar([[0.8,"#3b82f6","Rendah"],[0.5,"#30a46c","Optimal"],[0.2,"#f59e0b",""],[0.5,"#e5484d","Sangat tinggi"]],RING.acwr)}
+  <div class="stat" style="margin-top:16px">
+    <div><span>7 hari sebelumnya</span><b>${RING.beban7_lalu}</b></div>
+    <div><span>Fitness · Kelelahan</span><b>${f1(RING.fitness)} · ${f1(RING.kelelahan)}</b></div>
+  </div>
+</div>`;
+}
+
+// ===== KPI =====
+const runs=ACT.filter(a=>a[2]==="run"||a[2]==="trail");
+const last7=runs.filter(a=>a[1]>addDays(TODAY,-7));
+const km7=last7.reduce((s,a)=>s+a[4],0);
+const hrvAvg30=HRV.filter(v=>v!=null).reduce((a,b)=>a+b,0)/HRV.filter(v=>v!=null).length;
+const sl=SLEEP.slice(-7);
+const slAvg=sl.reduce((s,a)=>s+a[1],0)/sl.length;
+const start28=addDays(TODAY,-27),prev28=addDays(TODAY,-55);
+const akt28=ACT.filter(a=>a[1]>=start28);
+const b28=BEBAN.filter(b=>b.tanggal>=start28),b28l=BEBAN.filter(b=>b.tanggal>=prev28&&b.tanggal<start28);
+const kp=[
+ ["VO₂max lari",f1(STATUS.vo2),`${VO2[VO2.length-1]>=VO2[0]?"+":""}${kom(f1(VO2[VO2.length-1]-VO2[0]))} sejak ${lab(VO2_START)}`],
+ ["Jarak lari 7 hari",f1(km7)+" km",last7.length+" sesi lari"],
+ ["Jarak lari 28 hari",f1(runs.filter(a=>a[1]>=start28).reduce((s,a)=>s+a[4],0))+" km",runs.filter(a=>a[1]>=start28).length+" sesi lari"],
+ ["Beban 28 hari",String(sum(b28)),`28 hari sebelumnya ${sum(b28l)}`],
+ ["HRV rata-rata 7 hari",HRV7[HRV7.length-1]+" ms",`rata-rata 30 hari ${hrvAvg30.toFixed(0)} ms`],
+ ["Tidur (7 malam terakhir)",f1(slAvg)+" jam","dari data yang ada"]
+];
+$("kpis").innerHTML=kp.map(k=>`<div class="card kpi"><div class="l">${k[0]}</div><div class="v">${k[1]}</div><div class="n">${k[2]}</div></div>`).join("");
+
+// ===== FITNESS VS KELELAHAN =====
+const h60=HARIAN.slice(-60);
+$("fit").innerHTML=multiLine([{vals:h60.map(r=>r.fitness),color:"var(--acc)"},{vals:h60.map(r=>r.kelelahan),color:"var(--warn)"}],h60.map(r=>lab(r.tanggal)),{min:0});
+
+// ===== BEBAN 7 HARI =====
+const L7=HARIAN.map((r,i)=>i<6?null:{t:r.tanggal,b:sum(HARIAN.slice(i-6,i+1)),lo:Math.round(r.fitness*7*0.8),hi:Math.round(r.fitness*7*1.3)}).filter(Boolean).slice(-60);
+$("l7").innerHTML=multiLine([{vals:L7.map(r=>r.b),color:"var(--acc)"}],L7.map(r=>lab(r.t)),{min:0,band:{lo:L7.map(r=>r.lo),hi:L7.map(r=>r.hi)}});
+
+// ===== BEBAN MINGGUAN =====
+const wb={};
+BEBAN.forEach(b=>{const m=mondayOf(b.tanggal);wb[m]=wb[m]||{minggu:m,Lari:0,Badminton:0,Lainnya:0};wb[m][b.kategori]+=b.beban});
+const wbl=Object.values(wb).sort((a,b)=>a.minggu<b.minggu?-1:1).slice(-10);
+$("wload").innerHTML=stackChart(wbl,wbl.map(r=>lab(r.minggu)),["Lari","Badminton","Lainnya"],["var(--acc)","#a855f7","#94a3b8"]);
+
+// ===== LOAD FOCUS + WAKTU ZONA (28 hari, dari zona HR) =====
+const zrows=[];
+ACT.forEach(a=>{const zs=zonaRows(a[0]);if(zs&&a[1]>=start28)zs.forEach(z=>zrows.push(Object.assign({tipe:a[2]},z)))});
+const BATAS_RENDAH=Math.round(LTHR*0.83);
+const cat=["Aerobik rendah","Aerobik tinggi","Anaerobik"],TARGET=[[40,60],[30,50],[5,15]],CCOL=["#38bdf8","#f59e0b","#a855f7"];
+const fok=[0,0,0];
+zrows.forEach(z=>{
+  const tengah=(z.bawah+(z.atas==null?HR_MAKS:z.atas))/2;
+  const x=Math.max(0,Math.min(1,(tengah-RHR)/(HR_MAKS-RHR)));
+  const v=z.detik/60*x*0.64*Math.exp(1.92*x);
+  fok[tengah<BATAS_RENDAH?0:(tengah<LTHR?1:2)]+=v;
+});
+const ftot=fok[0]+fok[1]+fok[2];
+const FOK=cat.map((k,i)=>{const p=Math.round(fok[i]/ftot*100);return {k,p,b:Math.round(fok[i]),t:TARGET[i],st:p<TARGET[i][0]?"Kurang":(p>TARGET[i][1]?"Berlebih":"Pas")}});
+$("focus").innerHTML=FOK.map((r,i)=>`<div class="row"><div>${r.k}</div><div class="rail"><div class="tg" style="left:${r.t[0]}%;width:${r.t[1]-r.t[0]}%"></div><div class="fl" style="width:${r.p}%;background:${CCOL[i]}"></div></div><div><b>${r.p}%</b><span class="tag">${r.st}</span></div></div>`).join("");
+const SARAN=r=>{const g=k=>r.find(x=>x.k===k)||{};const o=[];
+  if(g("Aerobik rendah").st==="Kurang")o.push("<b>Kekurangan aerobik rendah:</b> tambah porsi easy run dan long run yang benar-benar santai di Z1–Z2.");
+  if(g("Anaerobik").st==="Berlebih")o.push("<b>Anaerobik berlebih:</b> kurangi badminton atau intensitas di atas LTHR.");
+  if(g("Aerobik tinggi").st==="Kurang")o.push("<b>Kekurangan aerobik tinggi:</b> jalankan sesi threshold sesuai program.");
+  if(g("Aerobik tinggi").st==="Berlebih")o.push("<b>Aerobik tinggi berlebih:</b> easy run sering kebablasan ke Z3, pelankan.");
+  if(g("Aerobik rendah").st==="Berlebih")o.push("<b>Aerobik rendah berlebih:</b> pastikan sesi threshold program tetap dijalankan.");
+  if(g("Anaerobik").st==="Kurang")o.push("<b>Anaerobik sedikit:</b> cukup tambah strides 4–6×20 detik setelah easy run.");
+  return o};
+$("focusTips").innerHTML=SARAN(FOK).map(t=>`<p style="margin:6px 0 0">${t}</p>`).join("")||"<p style='margin:6px 0 0;color:var(--mut)'>Semua kategori sudah dalam target.</p>";
+
+const zl=[0,0,0,0,0],za=[0,0,0,0,0],zb=[null,null,null,null,null],zu=[null,null,null,null,null];
+zrows.forEach(z=>{const i=z.zona-1,m=z.detik/60;za[i]+=m;if(z.tipe==="run"||z.tipe==="trail"){zl[i]+=m;if(zb[i]==null){zb[i]=z.bawah;zu[i]=z.atas==null?HR_MAKS:z.atas-1}}});
+const mx=Math.max(...za)||1;
+$("zones").innerHTML=[0,1,2,3,4].map(i=>`<div class="row" style="grid-template-columns:78px 1fr 92px"><div><b>Z${i+1}</b><div style="color:var(--mut);font-size:11px">${zb[i]!=null?zb[i]+"–"+zu[i]:""}</div></div>
+<div><div class="track" style="margin-bottom:3px"><i style="width:${zl[i]/mx*100}%;background:var(--acc)"></i></div><div class="track"><i style="width:${za[i]/mx*100}%;background:#94a3b8"></i></div></div>
+<div style="font-size:12px"><b>${Math.round(zl[i])}</b> lari<br><span style="color:var(--mut)">${Math.round(za[i])} semua</span></div></div>`).join("");
+
+renderTop();
+
+// ===== JARAK LARI / VO2 / HRV / TIDUR =====
+const wk={};
+runs.forEach(a=>{const m=mondayOf(a[1]);wk[m]=(wk[m]||0)+a[4]});
+const wkKeys=[];
+for(let m=mondayOf(addDays(TODAY,-105));m<=TODAY;m=addDays(m,7))wkKeys.push(m);
+$("weekly").innerHTML=barChart(wkKeys.map(k=>+(wk[k]||0).toFixed(1)),wkKeys.map(lab),{vals:true,fmt:v=>v.toFixed(0),aria:"Jarak lari per pekan"});
+$("vo2").innerHTML=lineChart(VO2,VO2.map((_,i)=>lab(addDays(VO2_START,i))),{min:Math.floor(Math.min(...VO2))-1,max:Math.ceil(Math.max(...VO2))+0.5});
+$("hrv").innerHTML=barChart(HRV,HRV.map((_,i)=>lab(addDays(HRV_START,i))),{min:Math.max(0,Math.floor((Math.min(...HRV.filter(v=>v!=null))-10)/10)*10),max:Math.ceil((Math.max(...HRV.filter(v=>v!=null))+5)/10)*10,line:HRV7,every:5,aria:"HRV"});
+const sc=s=>s>=70?"var(--acc2)":s>=55?"var(--warn)":"var(--bad)";
+$("sleep").innerHTML=barChart(SLEEP.map(s=>s[1]),SLEEP.map(s=>lab(s[0])),{max:Math.max(8,Math.ceil(Math.max(...SLEEP.map(s=>s[1])))),min:0,vals:true,fmt:v=>v.toFixed(1),colors:SLEEP.map(s=>sc(s[2])),aria:"Tidur"});
+
+// ===== BEBAN PER AKTIVITAS (30 terakhir) =====
+const al=BEBAN.slice(0,30).reverse();
+$("aload").innerHTML=barChart(al.map(b=>b.beban),al.map(b=>lab(b.tanggal)),{every:5,colors:al.map(b=>b.kat==="Berat"?"var(--bad)":b.kat==="Sedang"?"var(--warn)":"var(--acc2)"),aria:"Beban tiap aktivitas"});
+
+// ===== TABEL =====
+const types=["semua",...Array.from(new Set(ACT.map(a=>a[2])))];
+$("flt").innerHTML=types.map(t=>`<option value="${t}">${t==="semua"?"Semua jenis":NAMES[t]||t}</option>`).join("");
+function draw(){
+  const t=$("flt").value;
+  const rows=ACT.filter(a=>t==="semua"||a[2]===t);
+  const bmap=new Map();ACT.forEach((a,i)=>{});
+  $("tbl").innerHTML=`<thead><tr><th>Tanggal</th><th>Jenis</th><th>Nama</th><th class="r">Jarak</th><th class="r">Durasi</th><th class="r">HR rata²</th><th class="r">HR maks</th><th class="r">Beban</th></tr></thead><tbody>`+
+  rows.map(a=>{const b=a[0]?bebanById[a[0]]:null;const bb=b!=null?b:(a[6]>0&&a[5]>0?Math.round(trimp(a[5],a[6])):null);
+    return `<tr><td>${lab(a[1])}</td><td>${NAMES[a[2]]||a[2]}</td><td>${a[3]}</td><td class="r">${a[4]?a[4].toFixed(2)+" km":"–"}</td><td class="r">${fmtDur(a[5])}</td><td class="r">${a[6]}</td><td class="r">${a[7]}</td><td class="r">${bb==null?"–":bb}</td></tr>`}).join("")+"</tbody>";
+}
+$("flt").onchange=draw;draw();
+$("vo2note").textContent="Estimasi Garmin, "+lab(VO2_START)+" – "+lab(TODAY)+".";
+$("actnote").textContent="Sejak "+lab(ACT[ACT.length-1][1])+" · kolom Beban = TRIMP";
+
+}
+
+// ===== SHELL: login, ambil data, tombol Perbarui =====
+const PW_KEY="dash_pw",CACHE_KEY="dash_cache_v1";
+const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
+const fmtWita=ms=>{const d=new Date(ms+8*3600e3);return d.getUTCDate()+" "+MONTHS[d.getUTCMonth()]+" "+d.getUTCFullYear()+", "+String(d.getUTCHours()).padStart(2,"0")+"."+String(d.getUTCMinutes()).padStart(2,"0")+" WITA"};
+function setStat(t,bad){const e=$("stat");e.textContent=t;e.style.color=bad?"var(--bad)":""}
+function showLogin(msg){$("login").style.display="flex";$("lerr").textContent=msg||"";$("pw").focus()}
+function draw(p){
+  const D=adapt(p);
+  if(!D.ACT.length){setStat("Belum ada aktivitas di Intervals.icu",true);return}
+  render(D);
+  $("app").style.display="block";
+  const wk=(D.ACT.map(a=>/W(\d+)D\d/.exec(a[3])).find(Boolean)||[])[1];
+  $("sub").innerHTML="Ahmad Dahlan · Data per <b>"+fmtWita(p.nowMs)+"</b>"+(wk?" · Pekan "+wk+" dari program":"");
+}
+async function refresh(){
+  const pw=ls.get(PW_KEY)||"";
+  if(!pw){showLogin();return}
+  $("rf").disabled=true;setStat("Mengambil data…");
+  try{
+    const r=await fetch("/api/data",{headers:{"x-dash-password":pw},cache:"no-store"});
+    if(r.status===401){ls.del(PW_KEY);showLogin("Password salah.");setStat("");return}
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok)throw new Error(j.error||("HTTP "+r.status));
+    ls.set(CACHE_KEY,JSON.stringify(j));
+    draw(j);setStat("Diperbarui "+fmtWita(j.nowMs));
+  }catch(e){setStat("Gagal: "+e.message,true)}
+  finally{$("rf").disabled=false}
+}
+$("rf").onclick=refresh;
+$("lgo").onclick=()=>{const v=$("pw").value;if(!v)return;ls.set(PW_KEY,v);$("login").style.display="none";$("pw").value="";refresh()};
+$("pw").onkeydown=e=>{if(e.key==="Enter")$("lgo").click()};
+(function init(){
+  if(!ls.get(PW_KEY)){showLogin();return}
+  const c=ls.get(CACHE_KEY);
+  if(c){try{const j=JSON.parse(c);draw(j);setStat("Data tersimpan "+fmtWita(j.nowMs)+" · memperbarui…")}catch(e){}}
+  refresh();
+})();
+
+</script>
+</body>
+</html>
