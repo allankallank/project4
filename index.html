@@ -394,7 +394,7 @@ const faktorLevel=v=>v>=75?["Baik","#34c759"]:(v>=50?["Cukup","#ff9f2e"]:["Kuran
 
 // ===== CHART HELPERS =====
 function barChart(vals,labels,o={}){
-  const W=520,H=o.h||200,pl=30,pr=8,pt=12,pb=26;
+  const W=o.w||520,H=o.h||200,pl=30,pr=8,pt=12,pb=26;
   const max=o.max||Math.max(...vals.filter(v=>v!=null))*1.1;
   const min=o.min||0;
   const bw=(W-pl-pr)/vals.length;
@@ -411,7 +411,7 @@ function barChart(vals,labels,o={}){
       s+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2" fill="${c}"><title>${labels[i]}: ${o.fmt?o.fmt(v):v}</title></rect>`;
       if(o.vals)s+=`<text x="${x+w/2}" y="${y-3}" text-anchor="middle">${o.fmt?o.fmt(v):v}</text>`;
     }
-    const step=o.every||1;
+    const step=o.every||Math.max(1,Math.ceil(46/bw));
     if(i%step===0)s+=`<text x="${x+w/2}" y="${H-8}" text-anchor="middle">${labels[i]}</text>`;
   });
   if(o.line){
@@ -435,7 +435,7 @@ function stackChart(rows,labels,keys,cols){
   return s+"</svg>";
 }
 function multiLine(series,labels,o={}){
-  const W=520,H=210,pl=34,pr=10,pt=12,pb=26;
+  const W=o.w||520,H=210,pl=34,pr=10,pt=12,pb=26;
   const all=series.flatMap(s=>s.vals).concat(o.band?o.band.hi.concat(o.band.lo):[]).filter(v=>v!=null);
   const min=o.min!=null?o.min:0,max=o.max||Math.max(...all)*1.1;
   const N=series[0].vals.length;
@@ -587,7 +587,7 @@ $("kpis").innerHTML=kp.map(k=>`<div class="card kpi"><div class="l">${k[0]}</div
 
 // ===== FITNESS VS KELELAHAN =====
 const h60=HARIAN.slice(-60);
-$("fit").innerHTML=multiLine([{vals:h60.map(r=>r.fitness),color:"var(--acc)"},{vals:h60.map(r=>r.kelelahan),color:"var(--warn)"}],h60.map(r=>lab(r.tanggal)),{min:0});
+const drawFit=()=>{const w=Math.max(300,$("fit").clientWidth||520);$("fit").innerHTML=multiLine([{vals:h60.map(r=>r.fitness),color:"var(--acc)"},{vals:h60.map(r=>r.kelelahan),color:"var(--warn)"}],h60.map(r=>lab(r.tanggal)),{min:0,w});};
 
 // ===== BEBAN 7 HARI =====
 const L7=HARIAN.map((r,i)=>i<6?null:{t:r.tanggal,b:sum(HARIAN.slice(i-6,i+1)),lo:Math.round(r.fitness*7*0.8),hi:Math.round(r.fitness*7*1.3)}).filter(Boolean).slice(-60);
@@ -638,7 +638,9 @@ const wk={};
 runs.forEach(a=>{const m=mondayOf(a[1]);wk[m]=(wk[m]||0)+a[4]});
 const wkKeys=[];
 for(let m=mondayOf(addDays(TODAY,-105));m<=TODAY;m=addDays(m,7))wkKeys.push(m);
-$("weekly").innerHTML=barChart(wkKeys.map(k=>+(wk[k]||0).toFixed(1)),wkKeys.map(lab),{vals:true,fmt:v=>v.toFixed(0),aria:"Jarak lari per pekan"});
+const drawWeekly=()=>{const w=Math.max(300,$("weekly").clientWidth||520);$("weekly").innerHTML=barChart(wkKeys.map(k=>+(wk[k]||0).toFixed(1)),wkKeys.map(lab),{vals:true,fmt:v=>v.toFixed(0),aria:"Jarak lari per pekan",w});};
+window.__redraw=()=>{drawFit();drawWeekly()};
+window.__redraw();
 $("vo2").innerHTML=lineChart(VO2,VO2.map((_,i)=>lab(addDays(VO2_START,i))),{min:Math.floor(Math.min(...VO2))-1,max:Math.ceil(Math.max(...VO2))+0.5});
 $("hrv").innerHTML=barChart(HRV,HRV.map((_,i)=>lab(addDays(HRV_START,i))),{min:Math.max(0,Math.floor((Math.min(...HRV.filter(v=>v!=null))-10)/10)*10),max:Math.ceil((Math.max(...HRV.filter(v=>v!=null))+5)/10)*10,line:HRV7,every:5,aria:"HRV"});
 const sc=s=>s>=70?"var(--acc2)":s>=55?"var(--warn)":"var(--bad)";
@@ -676,6 +678,7 @@ function draw(p){
   if(!D.ACT.length){setStat("Belum ada aktivitas di Intervals.icu",true);return}
   render(D);
   $("app").style.display="block";
+  if(window.__redraw)window.__redraw();
   const wk=(D.ACT.map(a=>/W(\d+)D\d/.exec(a[3])).find(Boolean)||[])[1];
   $("sub").innerHTML="Ahmad Dahlan · Data per <b>"+fmtWita(p.nowMs)+"</b>"+(wk?" · Pekan "+wk+" dari program":"");
 }
@@ -693,6 +696,7 @@ async function refresh(){
   }catch(e){setStat("Gagal: "+e.message,true)}
   finally{$("rf").disabled=false}
 }
+let _rz;window.addEventListener("resize",()=>{clearTimeout(_rz);_rz=setTimeout(()=>{if(window.__redraw)window.__redraw()},150)});
 $("rf").onclick=refresh;
 $("lgo").onclick=()=>{const v=$("pw").value;if(!v)return;ls.set(PW_KEY,v);$("login").style.display="none";$("pw").value="";refresh()};
 $("pw").onkeydown=e=>{if(e.key==="Enter")$("lgo").click()};
