@@ -4,7 +4,7 @@ const crypto = require("crypto");
 
 const BASE = "https://intervals.icu/api/v1";
 const ACT_KEYS = ["id", "start_date_local", "type", "name", "distance", "moving_time", "average_heartrate",
-  "max_heartrate", "trimp", "icu_hr_zone_times", "icu_hr_zones", "lthr", "athlete_max_hr", "icu_resting_hr"];
+  "max_heartrate", "trimp", "icu_training_load", "icu_hr_zone_times", "icu_hr_zones", "lthr", "athlete_max_hr", "icu_resting_hr"];
 const WELL_KEYS = ["id", "hrv", "restingHR", "sleepSecs", "sleepScore", "vo2max", "ctl", "atl", "rampRate"];
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -43,7 +43,7 @@ module.exports = async (req, res) => {
   const nowMs = Date.now();
   const wita = (ms) => new Date(ms + 8 * 3600e3).toISOString().slice(0, 10); // tanggal di WITA
   const today = wita(nowMs);
-  const oldest = wita(nowMs - 120 * 864e5);
+  const oldest = wita(nowMs - 215 * 864e5);
 
   try {
     const [acts, well] = await Promise.all([
@@ -53,7 +53,7 @@ module.exports = async (req, res) => {
 
     // Jika daftar aktivitas tidak membawa zona HR / TRIMP, ambil detailnya (dibatasi agar cepat).
     const cutoff = wita(nowMs - 45 * 864e5);
-    const need = acts.filter((a) => a.trimp === undefined && a.icu_hr_zone_times === undefined &&
+    const need = acts.filter((a) => a.icu_training_load === undefined && a.icu_hr_zone_times === undefined &&
       a.start_date_local && a.start_date_local.slice(0, 10) >= cutoff).slice(0, 40);
     for (let i = 0; i < need.length; i += 8) {
       await Promise.all(need.slice(i, i + 8).map(async (a) => {
