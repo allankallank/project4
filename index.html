@@ -823,13 +823,26 @@ const SARAN=r=>{const g=k=>r.find(x=>x.k===k)||{};const o=[];
 $("fokhead").textContent=FOK.some(f=>f.st==="Berlebih")?"Di atas target":(FOK.some(f=>f.st==="Kurang")?"Di bawah target":"Sesuai target");
 $("focusTips").innerHTML=SARAN(FOK).map(t=>`<p style="margin:6px 0 0">${t}</p>`).join("")||"<p style='margin:6px 0 0;color:var(--mut)'>Semua kategori sudah dalam target.</p>";
 
-const zl=[0,0,0,0,0],za=[0,0,0,0,0],zb=[null,null,null,null,null],zu=[null,null,null,null,null];
-zrows.forEach(z=>{const i=z.zona-1,m=z.detik/60;za[i]+=m;if(z.tipe==="run"||z.tipe==="trail"){zl[i]+=m;if(zb[i]==null){zb[i]=z.bawah;zu[i]=z.atas==null?HR_MAKS:z.atas-1}}});
+// zona acuan = zona lari (jumlah zona tiap olahraga bisa berbeda, jadi aktivitas lain dipetakan lewat HR)
+const refRun=ACT.find(a=>(a[2]==="run"||a[2]==="trail")&&ZONA[a[0]]);
+const refZ=refRun?ZONA[refRun[0]]:[[118,0],[132,0],[147,0],[162,0],[176,0]];
+const NZ=refZ.length,zLow=refZ.map(r=>r[0]);
+const zb=zLow.slice(),zu=zLow.map((_,i)=>i<NZ-1?zLow[i+1]-1:HR_MAKS);
+const zl=Array(NZ).fill(0),za=Array(NZ).fill(0);
+const zoneOfHr=h=>{let k=0;for(let i=0;i<NZ;i++)if(h>=zLow[i])k=i;return k};
+zrows.forEach(z=>{
+  const m=(z.detik||0)/60;
+  if(!(m>0))return;
+  const isRun=z.tipe==="run"||z.tipe==="trail";
+  const i=isRun&&z.zona-1<NZ?z.zona-1:zoneOfHr((z.bawah+(z.atas==null?HR_MAKS:z.atas))/2);
+  za[i]+=m;
+  if(isRun)zl[i]+=m;
+});
 const tzl=zl.reduce((x,y)=>x+y,0),tza=za.reduce((x,y)=>x+y,0);
 const pl=zl.map(v=>tzl?v/tzl*100:0),pa=za.map(v=>tza?v/tza*100:0);
 const pct=v=>v>0&&v<1?"<1%":Math.round(v)+"%";
 const mxp=Math.max(...pl,...pa)||1;
-$("zones").innerHTML=[0,1,2,3,4].map(i=>`<div class="row" style="grid-template-columns:78px 1fr 84px"><div><b>Z${i+1}</b><div style="color:var(--mut);font-size:11px">${zb[i]!=null?zb[i]+"–"+zu[i]:""}</div></div>
+$("zones").innerHTML=zl.map((_,i)=>i).map(i=>`<div class="row" style="grid-template-columns:78px 1fr 84px"><div><b>Z${i+1}</b><div style="color:var(--mut);font-size:11px">${zb[i]!=null?zb[i]+"–"+zu[i]:""}</div></div>
 <div><div class="track" style="margin-bottom:3px"><i style="width:${pl[i]/mxp*100}%;background:var(--acc)"></i></div><div class="track"><i style="width:${pa[i]/mxp*100}%;background:#94a3b8"></i></div></div>
 <div style="font-size:12px"><b>${pct(pl[i])}</b> lari<br><span style="color:var(--mut)">${pct(pa[i])} semua</span></div></div>`).join("")+`<p class="note" style="margin:10px 0 0">Total 28 hari: ${fmtDur(tzl)} lari · ${fmtDur(tza)} semua aktivitas.</p>`;
 
