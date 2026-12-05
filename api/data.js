@@ -11,6 +11,34 @@ const WELL_KEYS = ["id", "hrv", "restingHR", "sleepSecs", "sleepScore", "vo2max"
 // Diperbarui lewat Claude; file ini opsional. Jika tidak ada, dashboard tetap jalan dari Intervals.icu saja.
 let GARMIN = null;
 try { GARMIN = require("./_garmin.json"); } catch (e) { GARMIN = null; }
+// Pengambil data Garmin otomatis (Personal API). Aktif jika env GARMIN_API_KEY diisi.
+let LIVE = null;
+try { LIVE = require("./_garmin_live.js"); } catch (e) { LIVE = null; }
+
+// Gabungkan data Garmin langsung (live) dengan file cadangan: live diutamakan, file mengisi yang kosong/lebih lama.
+function mergeGarmin(file, live) {
+  if (!live) return file ? Object.assign({}, file, { source: "file" }) : null;
+  if (live.error) {
+    const base = file ? Object.assign({}, file) : { daily: [], sleep: [], hrv: [], te: [] };
+    base.source = file ? "file" : "none";
+    base.live = false;
+    base.errors = ["live: " + live.error];
+    return base;
+  }
+  const out = Object.assign({}, live, { errors: (live.errors || []).slice() });
+  const keyOf = { daily: "date", sleep: "date", hrv: "date", te: "start" };
+  for (const k of Object.keys(keyOf)) {
+    const map = new Map();
+    ((file && file[k]) || []).forEach((x) => map.set(x[keyOf[k]], x));
+    (live[k] || []).forEach((x) => map.set(x[keyOf[k]], x));
+    out[k] = Array.from(map.values()).sort((a, b) => (a[keyOf[k]] < b[keyOf[k]] ? -1 : 1));
+  }
+  return out;
+}
+function friendlyGarminError(e) {
+  if (e && (e.status === 401 || e.status === 403)) return "Garmin menolak API key (kedaluwarsa atau salah). Buat key baru lalu perbarui GARMIN_API_KEY.";
+  return (e && e.message) || "gagal";
+}
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const pick = (o, keys) => { const r = {}; for (const k of keys) if (o[k] !== undefined) r[k] = o[k]; return r; };
@@ -50,6 +78,19 @@ module.exports = async (req, res) => {
   const today = wita(nowMs);
   const oldest = wita(nowMs - 215 * 864e5);
 
+  const gKey = process.env.GARMIN_API_KEY;
+  if (req.query && req.query.debug === "garmin") {
+    if (!gKey || !LIVE) return res.status(400).json({ error: "GARMIN_API_KEY belum diisi di Vercel." });
+    return res.status(200).json({ today, probes: await LIVE.debugGarmin(gKey, today) });
+  }
+  // Garmin berjalan paralel dengan Intervals dan tidak boleh menjatuhkan halaman
+  const garminP = gKey && LIVE
+    ? Promise.race([
+        LIVE.fetchGarmin(gKey, today),
+        new Promise((_, rej) => setTimeout(() => rej(new Error("waktu habis")), 6500)),
+      ]).catch((e) => ({ error: friendlyGarminError(e) }))
+    : Promise.resolve(null);
+
   try {
     const [acts, well] = await Promise.all([
       get("/athlete/" + aid + "/activities?oldest=" + oldest + "&newest=" + today, auth),
@@ -72,7 +113,7 @@ module.exports = async (req, res) => {
       nowMs,
       activities: acts.map((a) => pick(a, ACT_KEYS)),
       wellness: well.map((w) => pick(w, WELL_KEYS)),
-      garmin: GARMIN,
+      garmin: mergeGarmin(GARMIN, await garminP),
     });
   } catch (e) {
     const st = e.status === 401 || e.status === 403 ? 502 : 500;
