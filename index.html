@@ -261,12 +261,12 @@ button.ghost.on{background:var(--soft);border-color:var(--mut)}
     <p><b>Sumber data:</b> Intervals.icu (tersinkron dari Garmin Connect). Jam Forerunner 165 tidak menghitung Training Status/Readiness sendiri, jadi semuanya dihitung di sini.</p>
     <p><b>Beban</b> tiap aktivitas (Load), <b>Fitness (CTL)</b>, dan <b>Kelelahan (ATL)</b> diambil langsung dari Intervals.icu, jadi angkanya sama dengan di aplikasinya. Jika Load suatu aktivitas tidak tersedia, diperkirakan dari HR rata-rata.</p>
     <p><b>Training Status</b> memakai tren VO₂max 28 hari, status HRV, dan kategori beban 7 hari. Fitness dan ACWR membedakan Overreaching dari Detraining. Status HRV dihitung dari rata-rata 7 hari dibanding kisaran normalmu 6 minggu terakhir. Bar riwayat dihitung ulang tiap hari dengan aturan yang sama, memakai status HRV terbaru untuk semua hari.</p>
-    <p><b>Data tambahan Garmin</b> (stres, Body Battery, fase tidur, status HRV resmi, Training Effect) tidak tersedia di Intervals.icu. Datanya diambil lewat Claude dan disimpan di file tambahan, jadi hanya terbarui saat kamu memintanya. Data utama tetap otomatis lewat tombol Perbarui.</p>
+    <p><b>Data tambahan Garmin</b> (stres, Body Battery, fase tidur, status HRV resmi, Training Effect) tidak tersedia di Intervals.icu. Jika GARMIN_API_KEY diisi di Vercel, datanya diambil otomatis dari Garmin Personal API (resmi, hanya baca) setiap kali Perbarui. Jika tidak, dipakai file cadangan yang diperbarui lewat Claude.</p>
     <p><b>Training Readiness</b> = rata-rata skor 0–100: tidur semalam, tidur 3 malam, HRV vs rata-rata 7 hari, beban akut (ACWR), dan pemulihan sejak sesi berat terakhir (Load ≥ 50, penuh setelah 36 jam). Data stres tidak tersedia dari Intervals.icu, jadi faktor stres tidak ikut dihitung.</p>
     <p>Jika jam tidak merekam HRV atau skor tidur (mis. Forerunner 55), faktor HRV dilewati dan skor tidur dihitung dari durasi tidur (8 jam = 100). Dashboard tetap berjalan dengan data yang ada.</p>
     <p>Angka ini estimasi, bukan angka resmi Garmin, jadi tidak bisa dibandingkan langsung dengan jam Garmin lain.</p>
   </details>
-  <footer>Data utama dari Intervals.icu (sinkron dari Garmin), tekan Perbarui untuk yang terbaru. Stres, Body Battery, fase tidur, dan Training Effect dari Garmin Connect (diperbarui lewat Claude).</footer>
+  <footer>Data utama dari Intervals.icu (sinkron dari Garmin), tekan Perbarui untuk yang terbaru. Stres, Body Battery, fase tidur, status HRV, dan Training Effect dari Garmin Connect. <a href="#" id="dbg" style="color:var(--mut)">Diagnosa Garmin</a></footer>
   </div>
 </div>
 <script>
@@ -344,9 +344,11 @@ function adapt(p){
   // ---- data tambahan Garmin (opsional) ----
   const G=p.garmin||null;
   const STRESD=[],SLEEPST={},HRVSTAT={};
-  let STRES=[],GARMIN_AT=null;
+  let STRES=[],GARMIN_AT=null,GARMIN_LIVE=false,GARMIN_ERR=[];
   if(G){
     GARMIN_AT=G.generatedMs||null;
+    GARMIN_LIVE=!!G.live;
+    GARMIN_ERR=G.errors||[];
     (G.daily||[]).filter(r=>r.date<=TODAY).sort((a,b)=>a.date<b.date?-1:1).forEach(r=>STRESD.push([r.date,r.stress,r.bbHigh,r.bbLow,r.bbCharged,r.bbDrained]));
     STRES=STRESD.filter(r=>r[0]>=addDays(TODAY,-6)).slice(-3).map(r=>r[1]);
     (G.sleep||[]).forEach(s=>{SLEEPST[s.date]=s});
@@ -361,11 +363,11 @@ function adapt(p){
       a[9]=e?{a:e.aerobic,an:e.anaerobic,label:e.label}:null;
     });
   }
-  return {TODAY,NOW,HR_MAKS,LTHR,ACT,ZONA,START_TIME,VO2_START,VO2,HRV_START,HRV,HRV7,HRV_STATUS,HRV_BASE,SLEEP,STRES,WCTL,WATL,HAS_HRV,HAS_SS,HAS_VO2,STRESD,SLEEPST,HRVSTAT,GARMIN_AT};
+  return {TODAY,NOW,HR_MAKS,LTHR,ACT,ZONA,START_TIME,VO2_START,VO2,HRV_START,HRV,HRV7,HRV_STATUS,HRV_BASE,SLEEP,STRES,WCTL,WATL,HAS_HRV,HAS_SS,HAS_VO2,STRESD,SLEEPST,HRVSTAT,GARMIN_AT,GARMIN_LIVE,GARMIN_ERR};
 }
 
 function render(D){
-const {TODAY,NOW,HR_MAKS,LTHR,ACT,ZONA,START_TIME,VO2_START,VO2,HRV_START,HRV,HRV7,HRV_STATUS,HRV_BASE,SLEEP,STRES,HAS_HRV,HAS_SS,HAS_VO2,STRESD,SLEEPST,HRVSTAT,GARMIN_AT}=D;
+const {TODAY,NOW,HR_MAKS,LTHR,ACT,ZONA,START_TIME,VO2_START,VO2,HRV_START,HRV,HRV7,HRV_STATUS,HRV_BASE,SLEEP,STRES,HAS_HRV,HAS_SS,HAS_VO2,STRESD,SLEEPST,HRVSTAT,GARMIN_AT,GARMIN_LIVE,GARMIN_ERR}=D;
 const V72=VO2.slice(-72),V72_START=addDays(TODAY,-71);
 // ===== PERHITUNGAN BEBAN, STATUS, DAN KESIAPAN =====
 const sleep14=SLEEP.filter(s=>s[0]>=addDays(TODAY,-13)&&s[3]>0);
@@ -933,7 +935,8 @@ if(STRESD.length>=3){
   $("gstress").innerHTML=multiLine([{vals:STRESD.map(r=>r[1]),color:"var(--ink)"}],lb,{min:0,max:100});
   $("gbb").innerHTML=multiLine([{vals:STRESD.map(r=>r[2]),color:"#34c759"},{vals:STRESD.map(r=>r[3]),color:"#e5393b"}],lb,{min:0,max:100});
   const age=GARMIN_AT?Math.round((NOW-GARMIN_AT)/864e5):null;
-  $("gnote").textContent=GARMIN_AT?"Diperbarui "+lab(new Date(GARMIN_AT+8*3600e3).toISOString().slice(0,10))+(age>3?" ("+age+" hari lalu, minta Claude memperbarui)":"")+".":"";
+  const errTxt=GARMIN_ERR.length?" Sebagian gagal: "+GARMIN_ERR.join("; ")+".":"";
+  $("gnote").textContent=GARMIN_LIVE?"Langsung dari Garmin (otomatis)."+errTxt:(GARMIN_AT?"Dari file cadangan, diperbarui "+lab(new Date(GARMIN_AT+8*3600e3).toISOString().slice(0,10))+(age>3?" ("+age+" hari lalu, minta Claude memperbarui)":"")+"."+errTxt:errTxt);
 }
 renderTop();
 
@@ -988,6 +991,7 @@ function draw(p){
   const D=adapt(p);
   if(!D.ACT.length){setStat("Belum ada aktivitas di Intervals.icu",true);return}
   render(D);
+  window.__gnotice=D.GARMIN_ERR&&D.GARMIN_ERR.length?"Garmin: "+D.GARMIN_ERR.join("; "):"";
   $("app").style.display="block";
   if(window.__redraw)window.__redraw();
   const wk=(D.ACT.map(a=>/W(\d+)D\d/.exec(a[3])).find(Boolean)||[])[1];
@@ -1003,11 +1007,22 @@ async function refresh(){
     const j=await r.json().catch(()=>({}));
     if(!r.ok)throw new Error(j.error||("HTTP "+r.status));
     ls.set(CACHE_KEY,JSON.stringify(j));
-    draw(j);setStat("Diperbarui "+fmtWita(j.nowMs));
+    draw(j);setStat("Diperbarui "+fmtWita(j.nowMs)+(window.__gnotice?" · "+window.__gnotice:""),!!window.__gnotice);
   }catch(e){setStat("Gagal: "+e.message,true)}
   finally{$("rf").disabled=false}
 }
 let _rz;window.addEventListener("resize",()=>{clearTimeout(_rz);_rz=setTimeout(()=>{if(window.__redraw)window.__redraw()},150)});
+$("dbg").onclick=async e=>{
+  e.preventDefault();
+  openSheet("Diagnosa Garmin",'<p class="note">Mengambil…</p>');
+  try{
+    const r=await fetch("/api/data?debug=garmin",{headers:{"x-dash-password":ls.get(PW_KEY)||""},cache:"no-store"});
+    const j=await r.json();
+    const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");
+    $("shb").innerHTML='<p class="note">Jika data Garmin tidak muncul, kirim teks di bawah ke Claude (berisi cuplikan datamu).</p><pre style="white-space:pre-wrap;word-break:break-all;font-size:11px;overflow:auto;max-height:55vh">'+esc(JSON.stringify(j,null,1))+'</pre>';
+  }catch(err){$("shb").innerHTML='<p class="msg">Gagal: '+esc0(err.message)+'</p>'}
+};
+function esc0(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;")}
 $("rf").onclick=refresh;
 $("lgo").onclick=()=>{const v=$("pw").value;if(!v)return;ls.set(PW_KEY,v);$("login").style.display="none";$("pw").value="";refresh()};
 $("pw").onkeydown=e=>{if(e.key==="Enter")$("lgo").click()};
