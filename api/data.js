@@ -7,6 +7,11 @@ const ACT_KEYS = ["id", "start_date_local", "type", "name", "distance", "moving_
   "max_heartrate", "trimp", "icu_training_load", "icu_hr_zone_times", "icu_hr_zones", "lthr", "athlete_max_hr", "icu_resting_hr"];
 const WELL_KEYS = ["id", "hrv", "restingHR", "sleepSecs", "sleepScore", "vo2max", "ctl", "atl", "rampRate"];
 
+// Data tambahan dari Garmin Connect (stres, Body Battery, fase tidur, status HRV, Training Effect).
+// Diperbarui lewat Claude; file ini opsional. Jika tidak ada, dashboard tetap jalan dari Intervals.icu saja.
+let GARMIN = null;
+try { GARMIN = require("./_garmin.json"); } catch (e) { GARMIN = null; }
+
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const pick = (o, keys) => { const r = {}; for (const k of keys) if (o[k] !== undefined) r[k] = o[k]; return r; };
 const sameSecret = (a, b) => {
@@ -67,6 +72,7 @@ module.exports = async (req, res) => {
       nowMs,
       activities: acts.map((a) => pick(a, ACT_KEYS)),
       wellness: well.map((w) => pick(w, WELL_KEYS)),
+      garmin: GARMIN,
     });
   } catch (e) {
     const st = e.status === 401 || e.status === 403 ? 502 : 500;
