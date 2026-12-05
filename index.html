@@ -200,6 +200,16 @@ button.ghost.on{background:var(--soft);border-color:var(--mut)}
     <div id="xlist" class="lrows" style="margin-top:10px"></div>
   </section>
 
+  <section class="card" id="gcard" style="margin-top:12px;display:none">
+    <h2>Stres &amp; Body Battery — 14 hari</h2>
+    <p class="note">Data tambahan dari Garmin Connect (tidak ada di Intervals.icu). <span id="gnote"></span></p>
+    <div class="grid two">
+      <div><div class="sh" style="margin:0 0 4px">Rata-rata stres harian</div><div id="gstress"></div></div>
+      <div><div class="sh" style="margin:0 0 4px">Body Battery harian</div><div id="gbb"></div>
+        <div class="legend"><span><i style="background:#34c759"></i>Tertinggi</span><span><i style="background:#e5393b"></i>Terendah</span></div></div>
+    </div>
+  </section>
+
   <section class="card" style="margin-top:12px">
     <h2>Jarak lari per pekan (km)</h2>
     <p class="note">Lari + trail run, pekan dimulai Senin. Pekan terakhir belum penuh.</p>
@@ -251,11 +261,12 @@ button.ghost.on{background:var(--soft);border-color:var(--mut)}
     <p><b>Sumber data:</b> Intervals.icu (tersinkron dari Garmin Connect). Jam Forerunner 165 tidak menghitung Training Status/Readiness sendiri, jadi semuanya dihitung di sini.</p>
     <p><b>Beban</b> tiap aktivitas (Load), <b>Fitness (CTL)</b>, dan <b>Kelelahan (ATL)</b> diambil langsung dari Intervals.icu, jadi angkanya sama dengan di aplikasinya. Jika Load suatu aktivitas tidak tersedia, diperkirakan dari HR rata-rata.</p>
     <p><b>Training Status</b> memakai tren VO₂max 28 hari, status HRV, dan kategori beban 7 hari. Fitness dan ACWR membedakan Overreaching dari Detraining. Status HRV dihitung dari rata-rata 7 hari dibanding kisaran normalmu 6 minggu terakhir. Bar riwayat dihitung ulang tiap hari dengan aturan yang sama, memakai status HRV terbaru untuk semua hari.</p>
+    <p><b>Data tambahan Garmin</b> (stres, Body Battery, fase tidur, status HRV resmi, Training Effect) tidak tersedia di Intervals.icu. Datanya diambil lewat Claude dan disimpan di file tambahan, jadi hanya terbarui saat kamu memintanya. Data utama tetap otomatis lewat tombol Perbarui.</p>
     <p><b>Training Readiness</b> = rata-rata skor 0–100: tidur semalam, tidur 3 malam, HRV vs rata-rata 7 hari, beban akut (ACWR), dan pemulihan sejak sesi berat terakhir (Load ≥ 50, penuh setelah 36 jam). Data stres tidak tersedia dari Intervals.icu, jadi faktor stres tidak ikut dihitung.</p>
     <p>Jika jam tidak merekam HRV atau skor tidur (mis. Forerunner 55), faktor HRV dilewati dan skor tidur dihitung dari durasi tidur (8 jam = 100). Dashboard tetap berjalan dengan data yang ada.</p>
     <p>Angka ini estimasi, bukan angka resmi Garmin, jadi tidak bisa dibandingkan langsung dengan jam Garmin lain.</p>
   </details>
-  <footer>Data dari Intervals.icu (sinkron dari Garmin). Tekan Perbarui untuk mengambil yang terbaru.</footer>
+  <footer>Data utama dari Intervals.icu (sinkron dari Garmin), tekan Perbarui untuk yang terbaru. Stres, Body Battery, fase tidur, dan Training Effect dari Garmin Connect (diperbarui lewat Claude).</footer>
   </div>
 </div>
 <script>
@@ -330,11 +341,31 @@ function adapt(p){
   const first=VO2.find(v=>v!=null);
   for(let i=0;i<VO2.length;i++)if(VO2[i]==null)VO2[i]=first!=null?first:0;
   const HAS_VO2=Object.values(W).some(w=>w.vo2max>0);
-  return {TODAY,NOW,HR_MAKS,LTHR,ACT,ZONA,START_TIME,VO2_START,VO2,HRV_START,HRV,HRV7,HRV_STATUS,HRV_BASE,SLEEP,STRES:[],WCTL,WATL,HAS_HRV,HAS_SS,HAS_VO2};
+  // ---- data tambahan Garmin (opsional) ----
+  const G=p.garmin||null;
+  const STRESD=[],SLEEPST={},HRVSTAT={};
+  let STRES=[],GARMIN_AT=null;
+  if(G){
+    GARMIN_AT=G.generatedMs||null;
+    (G.daily||[]).filter(r=>r.date<=TODAY).sort((a,b)=>a.date<b.date?-1:1).forEach(r=>STRESD.push([r.date,r.stress,r.bbHigh,r.bbLow,r.bbCharged,r.bbDrained]));
+    STRES=STRESD.filter(r=>r[0]>=addDays(TODAY,-6)).slice(-3).map(r=>r[1]);
+    (G.sleep||[]).forEach(s=>{SLEEPST[s.date]=s});
+    (G.hrv||[]).forEach(h=>{HRVSTAT[h.date]=h.status});
+    const lastH=(G.hrv||[]).filter(h=>h.date<=TODAY&&h.date>=addDays(TODAY,-3)).sort((a,b)=>a.date<b.date?-1:1).pop();
+    if(lastH&&HAS_HRV)HRV_STATUS=lastH.status;
+    // Training Effect per aktivitas (cocokkan lewat jam mulai)
+    const GTE=G.te||[];
+    ACT.forEach(a=>{
+      const ms=Date.parse(START_TIME[a[0]]+"Z");
+      const e=GTE.find(x=>Math.abs(Date.parse(x.start.replace(" ","T")+"Z")-ms)<120000);
+      a[9]=e?{a:e.aerobic,an:e.anaerobic,label:e.label}:null;
+    });
+  }
+  return {TODAY,NOW,HR_MAKS,LTHR,ACT,ZONA,START_TIME,VO2_START,VO2,HRV_START,HRV,HRV7,HRV_STATUS,HRV_BASE,SLEEP,STRES,WCTL,WATL,HAS_HRV,HAS_SS,HAS_VO2,STRESD,SLEEPST,HRVSTAT,GARMIN_AT};
 }
 
 function render(D){
-const {TODAY,NOW,HR_MAKS,LTHR,ACT,ZONA,START_TIME,VO2_START,VO2,HRV_START,HRV,HRV7,HRV_STATUS,HRV_BASE,SLEEP,STRES,HAS_HRV,HAS_SS,HAS_VO2}=D;
+const {TODAY,NOW,HR_MAKS,LTHR,ACT,ZONA,START_TIME,VO2_START,VO2,HRV_START,HRV,HRV7,HRV_STATUS,HRV_BASE,SLEEP,STRES,HAS_HRV,HAS_SS,HAS_VO2,STRESD,SLEEPST,HRVSTAT,GARMIN_AT}=D;
 const V72=VO2.slice(-72),V72_START=addDays(TODAY,-71);
 // ===== PERHITUNGAN BEBAN, STATUS, DAN KESIAPAN =====
 const sleep14=SLEEP.filter(s=>s[0]>=addDays(TODAY,-13)&&s[3]>0);
@@ -554,7 +585,7 @@ function statusAt(i){
   const kat=b7>hi?"Tinggi":(b7<lo?"Rendah":"Optimal");
   const dv=Math.round((vo2at(r.tanggal)-vo2at(addDays(r.tanggal,-28)))*10)/10;
   const dc=Math.round((r.fitness-HARIAN[i-14].fitness)*10)/10;
-  const hs=STATUS.hs,buruk=hs==="LOW"||hs==="POOR",tdk=buruk||hs==="UNBALANCED",sei=hs==="BALANCED";
+  const hs=HRVSTAT[r.tanggal]||STATUS.hs,buruk=hs==="LOW"||hs==="POOR",tdk=buruk||hs==="UNBALANCED",sei=hs==="BALANCED";
   const turun=b7l>0?(b7-b7l)/b7l:0;
   if(kat==="Tinggi"&&r.acwr>1.5&&(dv<=0||buruk))return "Overreaching";
   if(kat==="Tinggi"&&tdk)return "Strained";
@@ -569,6 +600,10 @@ function statusAt(i){
 // ===== KLASIFIKASI VO2MAX (kisaran pribadi dari akun Garmin: bergantung usia & jenis kelamin) =====
 const VO2_KELAS=[["Superior",54.0,"#7c4dff","54,0 ke atas"],["Excellent",48.3,"#1c7ed6","48,3 – 54,0"],["Good",44.0,"#34c759","44,0 – 48,3"],["Fair",40.5,"#ff9f2e","40,5 – 44,0"],["Poor",0,"#e5393b","40,5 ke bawah"]];
 function vo2Kelas(v){return VO2_KELAS.find(k=>v>=k[1])||VO2_KELAS[VO2_KELAS.length-1]}
+const stressLevel=v=>v<=25?["Rendah","#34c759"]:(v<=40?["Sedang","#ff9f2e"]:["Tinggi","#e5393b"]);
+const STRESS_MSG={Rendah:"Stres harianmu rendah dan mendukung kesiapan latihanmu.",Sedang:"Stres harian belakangan ini sedikit menurunkan kesiapanmu.",Tinggi:"Stres harian yang tinggi menurunkan kesiapanmu. Beri waktu untuk istirahat."};
+const TE_LABEL={AEROBIC_BASE:"Dasar aerobik",TEMPO:"Tempo",LACTATE_THRESHOLD:"Ambang laktat",VO2MAX:"VO₂ Max",ANAEROBIC_CAPACITY:"Kapasitas anaerobik",RECOVERY:"Pemulihan",SPRINT:"Sprint"};
+const teTxt=e=>e?"TE "+kom(e.a.toFixed(1))+" / "+kom(e.an.toFixed(1)):"";
 const SLEEP_LV=s=>s>=90?["Sangat baik","#34c759"]:s>=80?["Baik","#34c759"]:s>=60?["Cukup","#ff9f2e"]:["Kurang","#e5393b"];
 const SLEEP_MSG={"Sangat baik":"Tidurmu sangat baik dan mendukung kesiapan latihanmu.","Baik":"Tidurmu baik dan mendukung kesiapan latihanmu.","Cukup":"Tidur yang cukup bisa sedikit menurunkan kesiapanmu. Usahakan tidur lebih baik malam ini.","Kurang":"Tidur yang kurang menurunkan kesiapanmu. Prioritaskan istirahat malam ini."};
 const LOAD_MSG={Optimal:"Load akutmu berada di rentang optimal untuk mempertahankan atau meningkatkan kebugaran.",Rendah:"Load akut di bawah rentang optimal membantu pemulihan, tetapi bisa menurunkan kebugaran jika berlanjut.",Tinggi:"Load akutmu tinggi. Pertimbangkan mengurangi durasi atau frekuensi latihan."};
@@ -585,7 +620,28 @@ function ring(segs,pos,big,small,col){
 const recLevel=h=>h<=12?["Kebutuhan rendah","#34c759"]:(h<=24?["Kebutuhan sedang","#ff9f2e"]:["Kebutuhan tinggi","#e5393b"]);
 const hrvLevel=hs=>hs==="BALANCED"?["Seimbang","#34c759"]:(hs==="UNBALANCED"?["Tidak seimbang","#ff9f2e"]:["Rendah","#e5393b"]);
 const loadLevel=()=>{const sg=RING.acwr>1.5||RING.beban7>RING.optimal_atas*1.25;return RING.kategori==="Optimal"?["Optimal","#34c759"]:RING.kategori==="Rendah"?["Rendah","#ff9f2e"]:(sg?["Sangat tinggi","#e5393b"]:["Tinggi","#ff9f2e"])};
+const STAGE=[["deep","Deep","#1c7ed6"],["light","Light","#5aa9ff"],["rem","REM","#d63bd1"],["awake","Awake","#f28bd6"]];
+function stageHtml(d){
+  const g=SLEEPST[d];if(!g)return"";
+  const tot=STAGE.reduce((s,k)=>s+(g[k[0]]||0),0);if(!tot)return"";
+  return `<div class="sh" style="margin:18px 0 8px">Fase tidur · ${lab(d)}</div>
+  <div class="tlbar" style="height:16px">${STAGE.map(k=>`<i title="${k[1]}" style="flex:${g[k[0]]||0};background:${k[2]}"></i>`).join("")}</div>
+  <div class="lrows" style="margin-top:8px">${STAGE.map(k=>`<div class="lrow" style="cursor:default;padding:8px 2px"><span><i class="dot" style="background:${k[2]}"></i>${k[1]}</span><span><b>${fmtDur((g[k[0]]||0)/60)}</b> · ${Math.round((g[k[0]]||0)/tot*100)}%</span></div>`).join("")}</div>
+  <p class="note">Data dari Garmin Connect (data tambahan).${g.awakeCount!=null?" Terbangun "+g.awakeCount+"×.":""}${g.restless!=null?" Gelisah "+g.restless+"×.":""}</p>`;
+}
 const SHEETS={
+  stress:()=>{
+    const d=STRESD.slice(-7),av=Math.round(d.reduce((x,r)=>x+r[1],0)/d.length),[lv,cl]=stressLevel(av);
+    const lbl=d.map(r=>lab(r[0]));
+    return {t:"Stres Terbaru",h:`<div class="shl" style="color:${cl}">${lv}</div><p class="msg">${STRESS_MSG[lv]}</p>
+    <div class="sh" style="margin:16px 0 4px">Rata-rata stres harian</div>
+    ${d.length>1?multiLine([{vals:d.map(r=>r[1]),color:"var(--ink)"}],lbl,{min:0,max:100}):""}
+    <div class="sstat"><div><b>${av}</b><span>Rata-rata ${d.length} hari</span></div><div><b>${Math.max(...d.map(r=>r[1]))}</b><span>Tertinggi</span></div></div>
+    <div class="sh" style="margin:18px 0 4px">Body Battery harian</div>
+    ${d.length>1?multiLine([{vals:d.map(r=>r[2]),color:"#34c759"},{vals:d.map(r=>r[3]),color:"#e5393b"}],lbl,{min:0,max:100}):""}
+    <div class="legend"><span><i style="background:#34c759"></i>Tertinggi</span><span><i style="background:#e5393b"></i>Terendah</span></div>
+    <p class="note">Data dari Garmin Connect (data tambahan), diperbarui ${GARMIN_AT?lab(new Date(GARMIN_AT+8*3600e3).toISOString().slice(0,10)):"-"}.</p>`};
+  },
   sleep:()=>{
     const s=SLEEP[SLEEP.length-1],[lv,cl]=SLEEP_LV(s[2]);
     return {t:"Skor Tidur",h:`<div class="shl" style="color:${cl}">${lv}</div><p class="msg">${SLEEP_MSG[lv]}</p>
@@ -593,7 +649,7 @@ const SHEETS={
     <div class="sstat"><div><b>${lv}</b><span>Kualitas</span></div><div><b>${fmtDur(s[1]*60)}</b><span>Durasi</span></div></div>
     <div class="sh" style="margin:18px 0 6px">Tidur ${SLEEP.length} malam terakhir (jam)</div>
     ${barChart(SLEEP.map(x=>x[1]),SLEEP.map(x=>lab(x[0])),{max:Math.max(8,Math.ceil(Math.max(...SLEEP.map(x=>x[1])))),min:0,vals:true,fmt:v=>v.toFixed(1),colors:SLEEP.map(x=>SLEEP_LV(x[2])[1]),every:2})}
-    <p class="note">${HAS_SS?"Warna menurut skor tidur. ":"Jam ini tidak punya skor tidur, jadi skor dihitung dari durasi (8 jam = 100). "}Fase tidur (deep/light/REM) tidak tersedia dari Intervals.icu.</p>`};
+    <p class="note">${HAS_SS?"Warna menurut skor tidur. ":"Jam ini tidak punya skor tidur, jadi skor dihitung dari durasi (8 jam = 100). "}${SLEEPST[s[0]]?"":"Fase tidur (deep/light/REM) tidak tersedia."}</p>${stageHtml(s[0])}`};
   },
   recov:()=>{
     const [lv,cl]=recLevel(RECOV.sisa);
@@ -702,6 +758,7 @@ function renderTop(){
   if(HAS_HRV)FD.push({id:"hrv",name:"Status HRV",sub:HRV7[HRV7.length-1]+" ms",lv:hrvLevel(STATUS.hs)});
   FD.push({id:"load",name:"Acute Load",sub:String(RING.beban7),lv:loadLevel()});
   if(SLEEP.length)FD.push({id:"sleephist",name:HAS_SS?"Skor Tidur Terbaru":"Tidur Terbaru",sub:"",lv:SLEEP_LV(av3)});
+  if(STRESD.length>=2&&STRES.length){const sa=Math.round(STRES.reduce((x,y)=>x+y,0)/STRES.length);FD.push({id:"stress",name:"Stres Terbaru",sub:"",lv:stressLevel(sa)})}
   $("top").innerHTML=`
 <div class="card">
   <div class="ghead">Training Readiness</div>
@@ -712,7 +769,7 @@ function renderTop(){
   <p class="msg" style="margin-top:2px">${desk}</p>
   <div class="sh" style="margin-top:16px">Faktor</div>
   ${FD.map(f=>`<div class="frow" data-sheet="${f.id}"><div><b>${f.name}</b>${f.sub?`<div class="fd">${f.sub}</div>`:""}</div><div class="fr">${f.lv[0]}<i style="background:${f.lv[1]}"></i></div></div>`).join("")}
-  <p class="note" style="margin:10px 0 0">Ketuk faktor untuk detail. Data stres tidak tersedia dari Intervals.icu.${HAS_HRV?"":" HRV tidak direkam jam ini, jadi tidak dihitung."}${HAS_SS?"":" Skor tidur dihitung dari durasi."}</p>
+  <p class="note" style="margin:10px 0 0">Ketuk faktor untuk detail. ${STRES.length?"Stres dan fase tidur dari Garmin (data tambahan).":"Data stres tidak tersedia dari Intervals.icu."}${HAS_HRV?"":" HRV tidak direkam jam ini, jadi tidak dihitung."}${HAS_SS?"":" Skor tidur dihitung dari durasi."}</p>
 </div>
 <div class="card">
   <div class="ghead" style="display:flex;align-items:center;gap:8px"><svg viewBox="0 0 20 20" style="width:18px;height:18px"><rect x="3" y="11" width="3" height="6" rx="1" fill="#8b5cf6"/><rect x="8.5" y="7" width="3" height="10" rx="1" fill="#8b5cf6"/><rect x="14" y="3" width="3" height="14" rx="1" fill="#8b5cf6"/></svg>Training Status</div>
@@ -774,17 +831,14 @@ const drawL7=mode=>{
     $("l7t").textContent="Load ratio (ACWR) vs rentang optimal";
     $("l7n").textContent="Area biru muda = rentang optimal (0,8–1,3).";
     $("l7").innerHTML=multiLine([{vals:RAT.map(r=>r.acwr),color:"var(--acc)"}],RAT.map(r=>lab(r.tanggal)),{min:0,max:Math.max(2,Math.ceil(Math.max(...RAT.map(r=>r.acwr))*10)/10),dec:1,band:{lo:RAT.map(()=>0.8),hi:RAT.map(()=>1.3)}});
-    $("l7s").innerHTML=`<div class="sstat"><div><b>${RING.beban7}</b><span>Acute Load</span></div><div><b>${Math.round(RING.fitness*7)}</b><span>Chronic Load</span></div></div>
-    <div class="shl" style="text-align:center;margin-top:16px;font-size:22px">${acwrTxt} — <span style="color:${ACWRCOL[acwrKat]}">${acwrKat}</span></div>
-    <p class="msg" style="text-align:center">${acwrKat==="Optimal"?"Load ratio-mu berada di rentang optimal untuk mempertahankan atau meningkatkan kebugaran.":(acwrKat==="Rendah"?"Load ratio rendah: beban terbaru di bawah kebiasaanmu.":"Load ratio tinggi: beban naik cepat dibanding kebiasaanmu, waspadai cedera.")}</p>`;
+    $("l7s").innerHTML=`<div class="sstat"><div><b>${RING.beban7}</b><span>Acute Load (7 hari)</span></div><div><b>${Math.round(RING.fitness*7)}</b><span>Chronic Load (fitness × 7)</span></div></div>`;
   }else{
     $("l7t").textContent="Beban 7 hari vs rentang optimal";
     $("l7n").textContent="Area biru muda = rentang optimal (0,8–1,3 × fitness × 7).";
     const ser=[{vals:L7.map(r=>r.b),color:"var(--acc)"}];
     if(chronOn)ser.push({vals:L7.map(r=>r.c),color:"var(--warn)",dash:"4 3"});
     $("l7").innerHTML=multiLine(ser,L7.map(r=>lab(r.t)),{min:0,band:{lo:L7.map(r=>r.lo),hi:L7.map(r=>r.hi)}});
-    const [lv,cl]=loadLevel();
-    $("l7s").innerHTML=`<div class="shl" style="text-align:center;margin-top:14px;font-size:22px">${RING.beban7} — <span style="color:${cl}">${lv}</span></div><p class="msg" style="text-align:center">${LOAD_MSG[RING.kategori]}</p>`;
+    $("l7s").innerHTML=chronOn?`<p class="note" style="margin:8px 0 0">Garis putus-putus = Chronic Load (fitness × 7) = ${Math.round(RING.fitness*7)}.</p>`:"";
   }
 };
 $("chron").onclick=()=>{chronOn=!chronOn;drawL7("acute")};
@@ -864,15 +918,23 @@ ACT.forEach(a=>{
   const b=bebanById[a[0]];if(!b)return;
   const sp=splitAct(a,b);
   TIER.forEach((k,j)=>{XD[XI[a[1]]][k]+=sp[j]});
-  XL.push({d:a[1],tipe:a[2],km:a[4],b:Math.round(b),dom:sp.indexOf(Math.max(...sp))});
+  XL.push({d:a[1],tipe:a[2],km:a[4],b:Math.round(b),dom:sp.indexOf(Math.max(...sp)),te:a[9]||null});
 });
 XD.forEach(r=>TIER.forEach(k=>{r[k]=Math.round(r[k])}));
 const drawX=()=>{
   const w=Math.max(300,$("xload").clientWidth||520);
   $("xload").innerHTML=stackChart(XD,XD.map(r=>lab(r.d)),["Aerobik rendah","Aerobik tinggi","Anaerobik"],TCOL,{every:7,totals:false,w});
 };
-$("xlist").innerHTML=XL.slice(0,8).map(x=>`<div class="lrow" style="cursor:default;display:block"><div style="font-size:14px"><b>${lab(x.d)}</b></div><div class="fd" style="color:var(--mut);font-size:12px">${x.km>0?x.km.toFixed(1)+" km · ":""}${NAMES[x.tipe]||x.tipe} · Load: ${x.b} · Fokus: ${FOKUS[x.dom]}</div></div>`).join("");
+$("xlist").innerHTML=XL.slice(0,8).map(x=>`<div class="lrow" style="cursor:default;display:block"><div style="font-size:14px"><b>${lab(x.d)}</b></div><div class="fd" style="color:var(--mut);font-size:12px">${x.km>0?x.km.toFixed(1)+" km · ":""}${NAMES[x.tipe]||x.tipe} · Load: ${x.b} · ${x.te?"Manfaat: "+(TE_LABEL[x.te.label]||x.te.label)+" · "+teTxt(x.te):"Fokus: "+FOKUS[x.dom]}</div></div>`).join("");
 
+if(STRESD.length>=3){
+  $("gcard").style.display="";
+  const lb=STRESD.map(r=>lab(r[0]));
+  $("gstress").innerHTML=multiLine([{vals:STRESD.map(r=>r[1]),color:"var(--ink)"}],lb,{min:0,max:100});
+  $("gbb").innerHTML=multiLine([{vals:STRESD.map(r=>r[2]),color:"#34c759"},{vals:STRESD.map(r=>r[3]),color:"#e5393b"}],lb,{min:0,max:100});
+  const age=GARMIN_AT?Math.round((NOW-GARMIN_AT)/864e5):null;
+  $("gnote").textContent=GARMIN_AT?"Diperbarui "+lab(new Date(GARMIN_AT+8*3600e3).toISOString().slice(0,10))+(age>3?" ("+age+" hari lalu, minta Claude memperbarui)":"")+".":"";
+}
 renderTop();
 
 // ===== JARAK LARI / VO2 / HRV / TIDUR =====
@@ -899,9 +961,9 @@ function draw(){
   const t=$("flt").value;
   const rows=ACT.filter(a=>t==="semua"||a[2]===t);
   const bmap=new Map();ACT.forEach((a,i)=>{});
-  $("tbl").innerHTML=`<thead><tr><th>Tanggal</th><th>Jenis</th><th>Nama</th><th class="r">Jarak</th><th class="r">Durasi</th><th class="r">HR rata²</th><th class="r">HR maks</th><th class="r">Beban</th></tr></thead><tbody>`+
+  $("tbl").innerHTML=`<thead><tr><th>Tanggal</th><th>Jenis</th><th>Nama</th><th class="r">Jarak</th><th class="r">Durasi</th><th class="r">HR rata²</th><th class="r">HR maks</th><th class="r">TE</th><th class="r">Beban</th></tr></thead><tbody>`+
   rows.map(a=>{const b=a[0]?bebanById[a[0]]:null;const bb=b!=null?b:(a[6]>0&&a[5]>0?Math.round(trimp(a[5],a[6])):null);
-    return `<tr><td>${lab(a[1])}</td><td>${NAMES[a[2]]||a[2]}</td><td>${a[3]}</td><td class="r">${a[4]?a[4].toFixed(2)+" km":"–"}</td><td class="r">${fmtDur(a[5])}</td><td class="r">${a[6]}</td><td class="r">${a[7]}</td><td class="r">${bb==null?"–":bb}</td></tr>`}).join("")+"</tbody>";
+    return `<tr><td>${lab(a[1])}</td><td>${NAMES[a[2]]||a[2]}</td><td>${a[3]}</td><td class="r">${a[4]?a[4].toFixed(2)+" km":"–"}</td><td class="r">${fmtDur(a[5])}</td><td class="r">${a[6]}</td><td class="r">${a[7]}</td><td class="r">${a[9]?kom(a[9].a.toFixed(1)):"–"}</td><td class="r">${bb==null?"–":bb}</td></tr>`}).join("")+"</tbody>";
 }
 $("flt").onchange=draw;draw();
 $("vo2note").textContent="Estimasi Garmin, "+lab(V72_START)+" – "+lab(TODAY)+".";
