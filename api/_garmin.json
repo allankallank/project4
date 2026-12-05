@@ -1,0 +1,542 @@
+{
+ "generatedMs": 1796380448062,
+ "source": "Garmin Connect (diambil lewat Claude)",
+ "daily": [
+  {
+   "date": "2026-11-21",
+   "stress": 15,
+   "bbHigh": 42,
+   "bbLow": 5,
+   "bbCharged": 80,
+   "bbDrained": 52
+  },
+  {
+   "date": "2026-11-22",
+   "stress": 19,
+   "bbHigh": 85,
+   "bbLow": 16,
+   "bbCharged": 76,
+   "bbDrained": 73
+  },
+  {
+   "date": "2026-11-23",
+   "stress": 15,
+   "bbHigh": 89,
+   "bbLow": 12,
+   "bbCharged": 61,
+   "bbDrained": 42
+  },
+  {
+   "date": "2026-11-24",
+   "stress": 26,
+   "bbHigh": 83,
+   "bbLow": 19,
+   "bbCharged": 64,
+   "bbDrained": 44
+  },
+  {
+   "date": "2026-11-25",
+   "stress": 25,
+   "bbHigh": 73,
+   "bbLow": 15,
+   "bbCharged": 77,
+   "bbDrained": 67
+  },
+  {
+   "date": "2026-11-26",
+   "stress": 20,
+   "bbHigh": 69,
+   "bbLow": 12,
+   "bbCharged": 44,
+   "bbDrained": 16
+  },
+  {
+   "date": "2026-11-27",
+   "stress": 23,
+   "bbHigh": 62,
+   "bbLow": 36,
+   "bbCharged": 30,
+   "bbDrained": 36
+  },
+  {
+   "date": "2026-11-28",
+   "stress": 32,
+   "bbHigh": 100,
+   "bbLow": 13,
+   "bbCharged": 57,
+   "bbDrained": 100
+  },
+  {
+   "date": "2026-11-29",
+   "stress": 30,
+   "bbHigh": 31,
+   "bbLow": 23,
+   "bbCharged": 6,
+   "bbDrained": 8
+  },
+  {
+   "date": "2026-11-30",
+   "stress": 18,
+   "bbHigh": 60,
+   "bbLow": 25,
+   "bbCharged": 14,
+   "bbDrained": 23
+  },
+  {
+   "date": "2026-12-01",
+   "stress": 25,
+   "bbHigh": 81,
+   "bbLow": 10,
+   "bbCharged": 62,
+   "bbDrained": 59
+  },
+  {
+   "date": "2026-12-02",
+   "stress": 25,
+   "bbHigh": 90,
+   "bbLow": 25,
+   "bbCharged": 67,
+   "bbDrained": 67
+  },
+  {
+   "date": "2026-12-03",
+   "stress": 28,
+   "bbHigh": 77,
+   "bbLow": 6,
+   "bbCharged": 59,
+   "bbDrained": 74
+  },
+  {
+   "date": "2026-12-04",
+   "stress": 21,
+   "bbHigh": 67,
+   "bbLow": 12,
+   "bbCharged": 55,
+   "bbDrained": 33
+  }
+ ],
+ "sleep": [
+  {
+   "date": "2026-11-21",
+   "score": 39,
+   "qualifier": "POOR",
+   "deep": 4080,
+   "light": 7140,
+   "rem": 1380,
+   "awake": 7320,
+   "awakeCount": 4,
+   "avgStress": 16,
+   "restless": 22,
+   "hrv": 60,
+   "sleepSeconds": 12600
+  },
+  {
+   "date": "2026-11-22",
+   "score": 62,
+   "qualifier": "FAIR",
+   "deep": 2760,
+   "light": 14940,
+   "rem": 1380,
+   "awake": 1380,
+   "awakeCount": 2,
+   "avgStress": 7,
+   "restless": 42,
+   "hrv": 77,
+   "sleepSeconds": 19080
+  },
+  {
+   "date": "2026-11-23",
+   "score": 71,
+   "qualifier": "FAIR",
+   "deep": 4080,
+   "light": 13980,
+   "rem": 2820,
+   "awake": 1740,
+   "awakeCount": 3,
+   "avgStress": 7,
+   "restless": 35,
+   "hrv": 80,
+   "sleepSeconds": 20880
+  },
+  {
+   "date": "2026-11-24",
+   "score": 64,
+   "qualifier": "FAIR",
+   "deep": 4980,
+   "light": 13260,
+   "rem": 1320,
+   "awake": 780,
+   "awakeCount": 1,
+   "avgStress": 10,
+   "restless": 42,
+   "hrv": 77,
+   "sleepSeconds": 19560
+  },
+  {
+   "date": "2026-11-25",
+   "score": 44,
+   "qualifier": "POOR",
+   "deep": 5400,
+   "light": 7560,
+   "rem": 360,
+   "awake": 1140,
+   "awakeCount": 2,
+   "avgStress": 9,
+   "restless": 21,
+   "hrv": 69,
+   "sleepSeconds": 13320
+  },
+  {
+   "date": "2026-11-26",
+   "score": 56,
+   "qualifier": "POOR",
+   "deep": 4380,
+   "light": 13020,
+   "rem": 780,
+   "awake": 2040,
+   "awakeCount": 1,
+   "avgStress": 21,
+   "restless": 32,
+   "hrv": 64,
+   "sleepSeconds": 18180
+  },
+  {
+   "date": "2026-11-28",
+   "score": 78,
+   "qualifier": "FAIR",
+   "deep": 6360,
+   "light": 13380,
+   "rem": 3000,
+   "awake": 720,
+   "awakeCount": 1,
+   "avgStress": 10,
+   "restless": 41,
+   "hrv": 76,
+   "sleepSeconds": 22740
+  },
+  {
+   "date": "2026-12-01",
+   "score": 51,
+   "qualifier": "POOR",
+   "deep": 4020,
+   "light": 12960,
+   "rem": 0,
+   "awake": 480,
+   "awakeCount": 1,
+   "avgStress": 11,
+   "restless": 38,
+   "hrv": 76,
+   "sleepSeconds": 16980
+  },
+  {
+   "date": "2026-12-02",
+   "score": 77,
+   "qualifier": "FAIR",
+   "deep": 4920,
+   "light": 13560,
+   "rem": 3480,
+   "awake": 660,
+   "awakeCount": 1,
+   "avgStress": 6,
+   "restless": 41,
+   "hrv": 91,
+   "sleepSeconds": 21960
+  },
+  {
+   "date": "2026-12-03",
+   "score": 55,
+   "qualifier": "POOR",
+   "deep": 4080,
+   "light": 14340,
+   "rem": 600,
+   "awake": 3900,
+   "awakeCount": 2,
+   "avgStress": 17,
+   "restless": 34,
+   "hrv": 75,
+   "sleepSeconds": 19020
+  },
+  {
+   "date": "2026-12-04",
+   "score": 64,
+   "qualifier": "FAIR",
+   "deep": 4860,
+   "light": 10920,
+   "rem": 2640,
+   "awake": 3300,
+   "awakeCount": 1,
+   "avgStress": 15,
+   "restless": 33,
+   "hrv": 73,
+   "sleepSeconds": 18420
+  }
+ ],
+ "hrv": [
+  {
+   "date": "2026-11-05",
+   "night": 81,
+   "weekly": 73,
+   "status": "BALANCED"
+  },
+  {
+   "date": "2026-11-06",
+   "night": 70,
+   "weekly": 72,
+   "status": "BALANCED"
+  },
+  {
+   "date": "2026-11-07",
+   "night": 71,
+   "weekly": 70,
+   "status": "BALANCED"
+  },
+  {
+   "date": "2026-11-08",
+   "night": 63,
+   "weekly": 72,
+   "status": "BALANCED"
+  },
+  {
+   "date": "2026-11-09",
+   "night": 78,
+   "weekly": 72,
+   "status": "BALANCED"
+  },
+  {
+   "date": "2026-11-10",
+   "night": 77,
+   "weekly": 72,
+   "status": "BALANCED"
+  },
+  {
+   "date": "2026-11-11",
+   "night": 82,
+   "weekly": 74,
+   "status": "BALANCED"
+  },
+  {
+   "date": "2026-11-12",
+   "night": 77,
+   "weekly": 74,
+   "status": "BALANCED"
+  },
+  {
+   "date": "2026-11-13",
+   "night": 75,
+   "weekly": 74,
+   "status": "BALANCED"
+  },
+  {
+   "date": "2026-11-14",
+   "night": 75,
+   "weekly": 75,
+   "status": "BALANCED"
+  },
+  {
+   "date": "2026-11-15",
+   "night": 81,
+   "weekly": 78,
+   "status": "BALANCED"
+  },
+  {
+   "date": "2026-11-16",
+   "night": null,
+   "weekly": 78,
+   "status": "BALANCED"
+  },
+  {
+   "date": "2026-11-17",
+   "night": 84,
+   "weekly": 79,
+   "status": "BALANCED"
+  },
+  {
+   "date": "2026-11-18",
+   "night": 72,
+   "weekly": 77,
+   "status": "BALANCED"
+  },
+  {
+   "date": "2026-11-19",
+   "night": 79,
+   "weekly": 77,
+   "status": "BALANCED"
+  },
+  {
+   "date": "2026-11-20",
+   "night": 59,
+   "weekly": 74,
+   "status": "BALANCED"
+  },
+  {
+   "date": "2026-11-21",
+   "night": 60,
+   "weekly": 72,
+   "status": "BALANCED"
+  },
+  {
+   "date": "2026-11-22",
+   "night": 77,
+   "weekly": 71,
+   "status": "BALANCED"
+  },
+  {
+   "date": "2026-11-23",
+   "night": 80,
+   "weekly": 72,
+   "status": "BALANCED"
+  },
+  {
+   "date": "2026-11-24",
+   "night": 77,
+   "weekly": 71,
+   "status": "BALANCED"
+  },
+  {
+   "date": "2026-11-25",
+   "night": 69,
+   "weekly": 71,
+   "status": "BALANCED"
+  },
+  {
+   "date": "2026-11-26",
+   "night": 64,
+   "weekly": 69,
+   "status": "BALANCED"
+  },
+  {
+   "date": "2026-11-27",
+   "night": null,
+   "weekly": 71,
+   "status": "BALANCED"
+  },
+  {
+   "date": "2026-11-28",
+   "night": 76,
+   "weekly": 73,
+   "status": "BALANCED"
+  },
+  {
+   "date": "2026-11-29",
+   "night": null,
+   "weekly": 73,
+   "status": "BALANCED"
+  },
+  {
+   "date": "2026-11-30",
+   "night": null,
+   "weekly": 71,
+   "status": "BALANCED"
+  },
+  {
+   "date": "2026-12-01",
+   "night": 76,
+   "weekly": 71,
+   "status": "BALANCED"
+  },
+  {
+   "date": "2026-12-02",
+   "night": 91,
+   "weekly": 76,
+   "status": "BALANCED"
+  },
+  {
+   "date": "2026-12-03",
+   "night": 75,
+   "weekly": 79,
+   "status": "BALANCED"
+  },
+  {
+   "date": "2026-12-04",
+   "night": 73,
+   "weekly": 78,
+   "status": "BALANCED"
+  }
+ ],
+ "te": [
+  {
+   "start": "2026-12-04 05:28:10",
+   "name": "Gowa - W5D5 EZ RUN",
+   "aerobic": 2.7,
+   "anaerobic": 0.0,
+   "label": "AEROBIC_BASE"
+  },
+  {
+   "start": "2026-12-03 05:44:35",
+   "name": "Gowa - W5D4 EZ RUN",
+   "aerobic": 2.3,
+   "anaerobic": 0.0,
+   "label": "AEROBIC_BASE"
+  },
+  {
+   "start": "2026-12-02 05:24:40",
+   "name": "Gowa - W5D3 MIDDLE THRESHOLD",
+   "aerobic": 3.6,
+   "anaerobic": 0.4,
+   "label": "LACTATE_THRESHOLD"
+  },
+  {
+   "start": "2026-12-01 05:51:40",
+   "name": "Gowa - W5D2 EZ RUN",
+   "aerobic": 2.7,
+   "anaerobic": 0.0,
+   "label": "AEROBIC_BASE"
+  },
+  {
+   "start": "2026-11-30 07:25:05",
+   "name": "Gowa - W5D1 UPPER THRESHOLD",
+   "aerobic": 3.3,
+   "anaerobic": 1.0,
+   "label": "TEMPO"
+  },
+  {
+   "start": "2026-11-28 05:26:56",
+   "name": "Makassar - W4D6 LONGRUN",
+   "aerobic": 4.3,
+   "anaerobic": 0.2,
+   "label": "LACTATE_THRESHOLD"
+  },
+  {
+   "start": "2026-11-26 16:56:50",
+   "name": "Gowa - W4D4 EZ RUN",
+   "aerobic": 2.5,
+   "anaerobic": 0.0,
+   "label": "AEROBIC_BASE"
+  },
+  {
+   "start": "2026-11-25 05:29:55",
+   "name": "Gowa - W4D3 MIDDLE THRESHOLD",
+   "aerobic": 3.9,
+   "anaerobic": 0.3,
+   "label": "LACTATE_THRESHOLD"
+  },
+  {
+   "start": "2026-11-24 07:24:33",
+   "name": "Gowa - W4D2 EZ RUN",
+   "aerobic": 2.9,
+   "anaerobic": 0.0,
+   "label": "AEROBIC_BASE"
+  },
+  {
+   "start": "2026-11-23 05:30:55",
+   "name": "Gowa - W4D1 UPPER THRESHOLD",
+   "aerobic": 3.5,
+   "anaerobic": 0.3,
+   "label": "LACTATE_THRESHOLD"
+  },
+  {
+   "start": "2026-11-22 05:56:46",
+   "name": "Makassar - Olymrun 2026",
+   "aerobic": 2.3,
+   "anaerobic": 0.0,
+   "label": "AEROBIC_BASE"
+  },
+  {
+   "start": "2026-11-21 05:18:17",
+   "name": "Gowa - W3D6 LONGRUN",
+   "aerobic": 3.1,
+   "anaerobic": 0.0,
+   "label": "AEROBIC_BASE"
+  }
+ ]
+}
