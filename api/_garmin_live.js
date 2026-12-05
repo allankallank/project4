@@ -17,7 +17,7 @@ async function getToken(key, force) {
   if (!force && TOKEN && Date.now() - TOKEN_AT < 20 * 3600e3) return TOKEN;
   const r = await fetch(HOST + TOKEN_PATH, {
     method: "POST",
-    headers: { Authorization: "ApiKey " + key, Accept: "application/json" },
+    headers: { Authorization: "ApiKey " + key },
   });
   if (!r.ok) throw httpError(r.status, "token");
   const j = await r.json().catch(() => ({}));
@@ -31,7 +31,7 @@ async function getToken(key, force) {
 async function gget(path, key) {
   for (let attempt = 0; attempt < 2; attempt++) {
     const t = await getToken(key, attempt > 0);
-    const r = await fetch(HOST + path, { headers: { Authorization: "Bearer " + t, Accept: "application/json" } });
+    const r = await fetch(HOST + path, { headers: { Authorization: "Bearer " + t } });
     if (r.status === 401 && attempt === 0) continue; // token kedaluwarsa: tukar ulang
     if (!r.ok) throw httpError(r.status, path.split("?")[0]);
     const txt = await r.text();
@@ -247,7 +247,7 @@ async function debugGarmin(key, today) {
   catch (e) { return [{ step: "token", ok: false, error: e.message }]; }
   for (const [name, path] of probes) {
     try {
-      const r = await fetch(HOST + path, { headers: { Authorization: "Bearer " + t, Accept: "application/json" } });
+      const r = await fetch(HOST + path, { headers: { Authorization: "Bearer " + t } });
       const txt = await r.text();
       out.push({ name, path, status: r.status, sample: txt.slice(0, 1500) });
     } catch (e) { out.push({ name, path, error: e.message }); }
