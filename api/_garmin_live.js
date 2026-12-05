@@ -13,6 +13,8 @@ function httpError(status, where) {
   return e;
 }
 
+let TOKEN_INFO = null; // ringkasan balasan token (tanpa isi token) untuk diagnosa
+
 async function getToken(key, force) {
   if (!force && TOKEN && Date.now() - TOKEN_AT < 20 * 3600e3) return TOKEN;
   const r = await fetch(HOST + TOKEN_PATH, {
@@ -20,9 +22,22 @@ async function getToken(key, force) {
     headers: { Authorization: "ApiKey " + key },
   });
   if (!r.ok) throw httpError(r.status, "token");
-  const j = await r.json().catch(() => ({}));
-  const t = j.access_token || j.accessToken || j.token;
-  if (!t) throw new Error("Garmin: token kosong");
+  // Garmin mengirim token sebagai teks biasa (JWT); jaga-jaga jika suatu saat berupa JSON.
+  const txt = (await r.text()).trim();
+  let t = null;
+  if (txt.startsWith("{")) {
+    try { const j = JSON.parse(txt); t = j.access_token || j.accessToken || j.token || null; } catch (e) { t = null; }
+  } else {
+    t = txt.replace(/^"+|"+$/g, "").replace(/^Bearer\s+/i, "");
+  }
+  TOKEN_INFO = {
+    status: r.status,
+    contentType: r.headers && r.headers.get ? r.headers.get("content-type") : null,
+    length: txt.length,
+    bentuk: txt.startsWith("{") ? "json" : "teks",
+    awal: txt.slice(0, 3),
+  };
+  if (!t || t.length < 20) throw new Error("Garmin: token kosong (bentuk balasan: " + TOKEN_INFO.bentuk + ", " + TOKEN_INFO.length + " karakter)");
   TOKEN = t;
   TOKEN_AT = Date.now();
   return t;
@@ -243,8 +258,8 @@ async function debugGarmin(key, today) {
   ];
   const out = [];
   let t;
-  try { t = await getToken(key, true); out.push({ step: "token", ok: true }); }
-  catch (e) { return [{ step: "token", ok: false, error: e.message }]; }
+  try { t = await getToken(key, true); out.push({ step: "token", ok: true, info: TOKEN_INFO }); }
+  catch (e) { return [{ step: "token", ok: false, error: e.message, info: TOKEN_INFO }]; }
   for (const [name, path] of probes) {
     try {
       const r = await fetch(HOST + path, { headers: { Authorization: "Bearer " + t } });
